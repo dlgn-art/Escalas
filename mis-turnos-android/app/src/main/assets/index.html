@@ -144,6 +144,8 @@ table.cart th.who{cursor:pointer}
 .ymg b{font-size:15px;font-weight:800;text-align:center;line-height:25px;height:25px;border-radius:4px}
 .ymg b.c-L{color:var(--Li);box-shadow:inset 0 0 0 1px var(--line)}
 .ymg b.fe{box-shadow:inset 0 0 0 2px #d6293e}
+.yvk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:760px;margin:0 auto 12px}.yvk div{background:var(--card);border-radius:8px;padding:6px 4px;text-align:center}.yvk b{display:block;font-size:17px;font-weight:800}.yvk span{display:block;font-size:10px;color:var(--mut);line-height:1.2}.yvk .hi{background:var(--ink);color:var(--bg)}.yvk .hi span{color:var(--bg);opacity:.8}
+.yvi.exp .yvk{max-width:none;gap:12px;margin-bottom:20px}.yvi.exp .yvk div{padding:12px 8px;border-radius:12px}.yvi.exp .yvk b{font-size:30px}.yvi.exp .yvk span{font-size:16px}
 .yvl{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;margin-top:10px;color:var(--mut)}
 .yvl span{display:inline-flex;align-items:center;gap:3px}.yvi.exp{width:1180px;padding:18px 16px}.yvi.exp .yvg{grid-template-columns:repeat(4,1fr);max-width:none;gap:22px 18px}.yvi.exp .yvh{font-size:34px}.yvi.exp .yvs{font-size:20px;margin-bottom:16px}.yvi.exp .ym h4{font-size:24px}.yvi.exp .ymg{gap:3px}.yvi.exp .ymg i{font-size:15px;line-height:22px}.yvi.exp .ymg b{font-size:21px;line-height:36px;height:36px;border-radius:6px}.yvi.exp .yvl{font-size:18px;gap:8px 18px;margin-top:18px}.yvi.exp .yvl i{width:18px;height:18px}
 .yvl i{width:13px;height:13px;border-radius:2px;display:inline-block}
@@ -237,7 +239,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 </main>
 <nav class="tabs" id="tabs" aria-label="Secciones"><button data-t="turnos" class="on">Turnos</button><button data-t="quien">Quién</button><button data-t="cartelera">Cartelera</button><button data-t="computo">Cómputo</button><button data-t="meses">Meses</button><button data-t="ajustes">Ajustes</button></nav>
 
-<div class="yv" id="yv" hidden><div class="yvi" id="yvi"></div><div class="row" style="max-width:760px;margin:10px auto 0"><button class="btn" id="yvx">Cerrar</button><button class="btn p" id="yvs">⬇ Descargar imagen</button></div><div id="yvimg" style="max-width:760px;margin:8px auto 0"></div></div>
+<div class="yv" id="yv" hidden><label style="display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;margin:2px 0 6px"><input type="checkbox" id="yvkc" style="width:22px;height:22px"> Mostrar horas y cómputo</label><div class="yvi" id="yvi"></div><div class="row" style="max-width:760px;margin:10px auto 0"><button class="btn" id="yvx">Cerrar</button><button class="btn p" id="yvs">⬇ Descargar imagen</button></div><div id="yvimg" style="max-width:760px;margin:8px auto 0"></div></div>
 <div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
 <h3 id="sh"></h3><div class="note" id="sinfo"></div>
 <div class="crew" id="crew"></div>
@@ -541,7 +543,9 @@ try{await navigator.clipboard.writeText(t);$("bkm").textContent="Copiado. Guárd
 $("bkr").addEventListener("click",()=>{try{const x=JSON.parse($("bk").value);if(!x||typeof x!=="object"||!x.data&&!x.ov)throw 0;S=norm(x);applyPal();renderPals();render();renderSet();renderNames();$("num").value=S.n;save();$("bkm").textContent="Datos restaurados."}catch(e){$("bkm").textContent="Ese texto no es una copia válida."}});
 {const ns=$("num");for(let i=1;i<=35;i++){const o=document.createElement("option");o.value=i;o.textContent="Nº "+i+(i===11?" (yo)":"");if(i===S.n)o.selected=true;ns.appendChild(o)}
 ns.addEventListener("change",()=>{S.n=+ns.value;render();save()})}
-function renderYV(){const y=cy,T=stats(y,0,11),D2=["L","M","X","J","V","S","D"];let h=`<div class="yvh">Turnos ${y} · ${esc(nm(S.n))}${(S.names||{})[S.n]?" (Nº "+S.n+")":""}</div><div class="yvs">${fmt(T.h)} h · ${T.mt} M/T · ${T.n} noches${T.vn?" · "+T.vn+" vac.":""}${T.ap?" · "+T.ap+" AP":""}${T.db?" · "+T.db+" doblajes":""}${T.exH?" · "+(T.exH>0?"+":"")+fmt(T.exH)+" h extra":""}</div><div class="yvg">`;
+function renderYV(){const y=cy,T=stats(y,0,11),D2=["L","M","X","J","V","S","D"];let h=`<div class="yvh">Turnos ${y} · ${esc(nm(S.n))}${(S.names||{})[S.n]?" (Nº "+S.n+")":""}</div><div class="yvs">${fmt(T.h)} h · ${T.mt} M/T · ${T.n} noches${T.vn?" · "+T.vn+" vac.":""}${T.ap?" · "+T.ap+" AP":""}${T.db?" · "+T.db+" doblajes":""}${T.exH?" · "+(T.exH>0?"+":"")+fmt(T.exH)+" h extra":""}</div>`;
+if(S.yvk!==false){const c=calc(y);h+=`<div class="yvk"><div><b>${fmt(T.h)}</b><span>horas que haces</span></div><div><b>${fmt(c.J)}</b><span>horas que deberías hacer (jornada)</span></div><div><b>${sg(c.after)}</b><span>cómputo${c.vPend?` (con ${c.vPlan} días de vac.)`:""}</span></div><div class="hi"><b>${c.oweNet?"Debes "+c.oweNet:c.apTot+" AP"}</b><span>${c.oweNet?"turno"+(c.oweNet>1?"s":""):"te tocan · "+T.ap+" puestos"}</span></div></div>`}
+h+=`<div class="yvg">`;
 for(let m=0;m<12;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),f=dow(utc(y,m,1));h+=`<div class="ym"><h4>${MES[m][0].toUpperCase()+MES[m].slice(1)}</h4><div class="ymg">${D2.map(x=>`<i>${x}</i>`).join("")}${"<i></i>".repeat(f)}`;
 for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t),g=!l?myG(t):"",x=dbl(t).length||exAt(t);
 const cls=(l?"ly-"+l:"c-"+(c==="-"?"D":c))+(g?" gr"+g:"")+(fest(t)?" fe":"");
@@ -568,7 +572,8 @@ if(window.Android&&Android.saveImage){try{const r=Android.saveImage(url.split(",
 try{const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const f=new File([blob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
 {const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);try{a.click()}catch(e){}a.remove()}
 $("yvimg").innerHTML=`<p class="note">Si no se ha descargado, mantén pulsada la imagen para guardarla.</p><img src="${url}" alt="Turnos ${cy}" style="width:100%;border:1px solid var(--line);border-radius:8px">`}
-$("yvo").addEventListener("click",()=>{renderYV();$("yv").hidden=false;$("yv").scrollTop=0});
+$("yvkc").addEventListener("change",e=>{S.yvk=e.target.checked;renderYV();save()});
+$("yvo").addEventListener("click",()=>{$("yvkc").checked=S.yvk!==false;renderYV();$("yv").hidden=false;$("yv").scrollTop=0});
 $("yvx").addEventListener("click",()=>{$("yv").hidden=true});
 $("yvs").addEventListener("click",()=>{saveYV()});
 function renderPerm(){const y=cy,d=P(),u={};for(const k in d.lay){if(d.lay[k]!=="O"||!k.startsWith(y+"-"))continue;const ty=d.pt[k]||"otro",t=parse(k);u[ty]=u[ty]||{n:0,h:0};u[ty].n++;u[ty].h+=sh(shift(t))}
