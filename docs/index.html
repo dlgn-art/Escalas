@@ -88,7 +88,7 @@ input,select{width:100%;height:44px;border-radius:10px;border:1px solid var(--li
 .d.hn::before{content:"✎";position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#e11d48;color:#fff;font-size:13px;line-height:22px;text-align:center;font-weight:800;border:2px solid var(--bg);box-shadow:0 2px 6px #0005;z-index:2}
 .d.hn{border:2px solid #e11d48}
 .d .ly{position:absolute;left:0;right:0;bottom:0;height:30%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.02em;border-radius:0 0 9px 9px}
-.d.lay .s{opacity:.45;margin-top:-22%}
+.d.lay .s{margin-top:-22%}
 .ly-V{background:var(--V);color:var(--Vi)}.ly-B{background:var(--B);color:var(--Bi)}.ly-AP{background:var(--A);color:var(--Ai)}.ly-O{background:var(--O);color:var(--Oi)}.ly-AT{background:#7a1020;color:#fff}.ly-NA{background:#7b4bc4;color:#fff}.ly-SS{background:repeating-linear-gradient(45deg,#6b7280 0 4px,#9ca3af 4px 8px);color:#fff}
 .c-AT{background:#7a1020;color:#fff;border-color:transparent}.c-NA{background:#7b4bc4;color:#fff;border-color:transparent}.c-SS{background:repeating-linear-gradient(45deg,#6b7280 0 6px,#9ca3af 6px 12px);color:#fff;border-color:transparent}
 #lays{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -151,6 +151,9 @@ table.cart th.who{cursor:pointer}
 .ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .ymg i{font-style:normal;font-size:11px;font-weight:700;text-align:center;line-height:16px;color:var(--mut)}
 .ymg b{font-size:15px;font-weight:800;text-align:center;line-height:25px;height:25px;border-radius:4px}
+.ymg b{position:relative}.ymg b .lv{position:absolute;right:-3px;top:-4px;font-size:8px;line-height:10px;padding:0 2px;border-radius:3px;font-weight:900;box-shadow:0 0 0 1px var(--bg)}
+.yvi.exp .ymg b .lv{font-size:13px;line-height:16px;padding:0 3px;right:-4px;top:-6px;border-radius:4px}
+.lyb-V{box-shadow:inset 0 0 0 3px var(--V)!important}.lyb-AP{box-shadow:inset 0 0 0 3px var(--A)!important}.lyb-B{box-shadow:inset 0 0 0 3px var(--B)!important}.lyb-O{box-shadow:inset 0 0 0 3px var(--O)!important}.lyb-AT{box-shadow:inset 0 0 0 3px #7a1020!important}.lyb-NA{box-shadow:inset 0 0 0 3px #7b4bc4!important}.lyb-SS{box-shadow:inset 0 0 0 3px #6b7280!important}
 .ymg b.c-L{color:var(--Li);box-shadow:inset 0 0 0 1px var(--line)}
 .ymg b.fe{box-shadow:inset 0 0 0 2px #d6293e}
 .yvk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:760px;margin:0 auto 12px}.yvk div{background:var(--card);border-radius:8px;padding:6px 4px;text-align:center}.yvk b{display:block;font-size:17px;font-weight:800}.yvk span{display:block;font-size:10px;color:var(--mut);line-height:1.2}.yvk .hi{background:var(--ink);color:var(--bg)}.yvk .hi span{color:var(--bg);opacity:.8}
@@ -386,7 +389,7 @@ let h=DOW.map(d=>`<div class="dh">${d}</div>`).join("")+`<div class="dh">h</div>
 while(t<=last){let wh=0;const w=rotWeek(t)+1;
 for(let i=0;i<7;i++,t+=DAY){const c=shift(t),l=layer(t),k=key(t),d=new Date(t);wh+=hoursAt(t);
 const cls=["d","c-"+(c==="-"?"D":c)];if(d.getUTCMonth()!==cm)cls.push("out");if(t===TODAY)cls.push("today");if(P().ov[k]||P().gp[k]!=null)cls.push("ch");if(fest(t))cls.push("fe");if(P().notes[k])cls.push("hn");if(l)cls.push("lay");
-const g=!l?myG(t):"";
+const g=myG(t);
 const dd=dbl(t);const gc=g?"gr"+g:"";if(dd.length&&!l){cls[1]="split"}else if(gc)cls.push(gc);
 h+=`<button class="${cls.join(" ")}" data-k="${k}" aria-label="${d.getUTCDate()} ${MES[d.getUTCMonth()]}: ${c}${g}${l?", "+LLAB[l]:""}${P().notes[k]?", con nota":""}"><span class="n">${d.getUTCDate()}</span>${P().hr[k]?`<span class="hrs">${esc(P().hr[k].ini)}–${esc(P().hr[k].fin)}</span>`:""}${exAt(t)?`<span class="xh">${exAt(t)>0?"+":""}${fmt(exAt(t))}h</span>`:""}${dd.length&&!l?`<span class="hf top c-${c==="-"?"D":c} ${gc}"><span class="s">${lab(c)}</span></span><span class="hf bot c-${dd[0]}"><span class="s">+${dd.join("")}</span></span>`:`<span class="s">${lab(c)}</span>${g?`<span class="g">${g}</span>`:""}`}${l?`<span class="ly ly-${l}">${LLAB[l]}</span>`:""}${dd.length&&l?`<span class="db">+${dd.join("")}</span>`:""}</button>`}
 h+=`<div class="wk"><b>${fmt(wh)}</b>sem ${w}</div>`}
@@ -459,7 +462,7 @@ const n=selNum,days=new Date(Date.UTC(cy,cm+1,0)).getUTCDate(),f=utc(cy,cm,1);le
 for(let i=0;i<dow(f);i++)cells+="<span style='border:0'></span>";
 for(let d=1;d<=days;d++){const t=utc(cy,cm,d),c=shiftN(n,t),l=layN(n,t),db=dblN(n,t),ce=cellN(n,t);
 if(!(l==="V"||l==="AP"||l==="SS"))hrs+=sh(c);for(const x of db)hrs+=sh(x);
-cells+=`<span class="${l?"ly-"+l:"c-"+(c==="-"?"D":c)}${!l&&ce[0]===c&&ce.length>1&&"MTN".includes(c)?" gr"+ce.slice(1):""}"><small>${d}</small>${l?LLAB[l]:lab(c)}${db.length?"+"+db.join(""):""}${!l&&ce[0]===c&&ce.length>1?`<small>${esc(ce.slice(1))}</small>`:""}</span>`}
+cells+=`<span class="c-${c==="-"?"D":c}${ce[0]===c&&ce.length>1&&"MTN".includes(c)?" gr"+ce.slice(1):""}${l?" lyb-"+l:""}"><small>${d}</small>${l?LLAB[l]:lab(c)}${db.length?"+"+db.join(""):""}${!l&&ce[0]===c&&ce.length>1?`<small>${esc(ce.slice(1))}</small>`:""}</span>`}
 el.innerHTML=`<div class="nump"><div class="hd"><div><label for="cnm">Nombre del Nº ${n}${n===S.n?" (tú)":""}</label><input id="cnm" data-n="${n}" maxlength="30" placeholder="Nº ${n}" value="${esc((S.names||{})[n]||"")}"></div><button class="nb" id="cnx" aria-label="Cerrar">×</button></div>
 <div class="note" style="margin-top:6px">${MES[cm]} ${cy}: ${fmt(hrs)} h</div>
 <div class="mini">${DOW.map(x=>`<span style="border:0;font-size:11px;color:var(--mut)">${x}</span>`).join("")}${cells}</div></div>`;
@@ -480,7 +483,7 @@ const cnt={M:Array(days+1).fill(0),T:Array(days+1).fill(0),N:Array(days+1).fill(
 for(let n=1;n<=35;n++){h+=`<tr data-n="${n}" class="${n===S.n?"me":""}"><th class="who" title="${esc(nm(n))}">${n}${S.names&&S.names[n]?" "+esc(S.names[n]):""}</th>`;
 for(let d=1;d<=days;d++){const t=utc(cy,cm,d),c=shiftN(n,t),l=layN(n,t),db=dblN(n,t);
 if(!l&&cnt[c])cnt[c][d]++;for(const x of db)cnt[x][d]++;
-const show=l?LLAB[l][0]:lab(c);const ce2=ceN(n,t);const cls=(l?"ly-"+l:"c-"+(c==="-"?"D":c))+(!l&&"MTN".includes(c)&&ce2[0]===c&&ce2.length>1?" gr"+ce2.slice(1):"");
+const show=l?LLAB[l][0]:lab(c);const ce2=ceN(n,t);const cls="c-"+(c==="-"?"D":c)+("MTN".includes(c)&&ce2[0]===c&&ce2.length>1?" gr"+ce2.slice(1):"")+(l?" lyb-"+l:"");
 h+=`<td data-d="${d}" class="${cls}${d===selDay?" sel":""}">${show}${db.length?"+":""}</td>`}
 h+="</tr>"}
 h+="</tbody><tfoot>"+["M","T","N"].map(c=>`<tr><th class="who">${c}</th>${cnt[c].slice(1).map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")+"</tfoot>";
@@ -578,9 +581,9 @@ function renderYV(){const y=cy,T=stats(y,0,11),D2=["L","M","X","J","V","S","D"];
 if(S.yvk!==false){const c=calc(y);h+=`<div class="yvk"><div><b>${fmt(T.h)}</b><span>horas que haces</span></div><div><b>${fmt(c.J)}</b><span>horas que deberías hacer (jornada)</span></div><div><b>${sg(c.after)}</b><span>cómputo${c.vPend?` (con ${c.vPlan} días de vac.)`:""}</span></div><div class="hi"><b>${c.oweNet?"Debes "+c.oweNet:c.apTot+" AP"}</b><span>${c.oweNet?"turno"+(c.oweNet>1?"s":""):"te tocan · "+T.ap+" puestos"}${c.exc?" · exceso "+fmt(c.excH)+" h":""}</span></div></div>`}
 h+=`<div class="yvg">`;
 for(let m=0;m<12;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),f=dow(utc(y,m,1));h+=`<div class="ym"><h4>${MES[m][0].toUpperCase()+MES[m].slice(1)}</h4><div class="ymg">${D2.map(x=>`<i>${x}</i>`).join("")}${"<i></i>".repeat(f)}`;
-for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t),g=!l?myG(t):"",x=dbl(t).length||exAt(t);
-const cls=(l?"ly-"+l:"c-"+(c==="-"?"D":c))+(g?" gr"+g:"")+(fest(t)?" fe":"");
-h+=`<b class="${cls}">${l?LLAB[l][0]:lab(c)}${x?"+":""}</b>`}h+="</div></div>"}
+for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t),g=myG(t),x=dbl(t).length||exAt(t);
+const cls="c-"+(c==="-"?"D":c)+(g?" gr"+g:"")+(fest(t)?" fe":"");
+h+=`<b class="${cls}">${lab(c)}${x?"+":""}${l?`<span class="lv ly-${l}">${LLAB[l][0]}</span>`:""}</b>`}h+="</div></div>"}
 h+=`</div><div class="yvl"><span><i class="c-M"></i>Mañana</span><span><i class="c-T"></i>Tarde</span><span><i class="c-N"></i>Noche</span><span><i class="c-D"></i>– saliente</span><span><i class="ly-V"></i>V vacaciones</span><span><i class="ly-AP"></i>A AP</span><span><i class="ly-B"></i>B baja</span><span><i style="box-shadow:inset 0 0 0 2px #d6293e"></i>festivo</span><span>+ doblaje u horas extra</span>${S.pal==="rea"?`<span style="flex-basis:100%;justify-content:center">Grupos: ${["rojo","amarillo","verde","lila","azul","gris"].map((c,i)=>`<i class="gr${i+1}"></i>${i+1} ${c}`).join(" ")}</span>`:""}</div>`;
 $("yvi").innerHTML=h;$("yvimg").innerHTML=""}
 function yearCanvas(){const root=$("yvi");root.classList.add("exp");try{return yearCanvas0(root)}finally{root.classList.remove("exp")}}
