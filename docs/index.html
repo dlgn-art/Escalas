@@ -140,20 +140,21 @@ table.cart th.who{cursor:pointer}
 .sw{display:none}
 :root[data-pal=rea] .qp .sw{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:10px;vertical-align:middle}
 :root[data-pal=rea] .gleg{display:flex}.gleg{display:none;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin-top:8px}.gleg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
-.d .xh{position:absolute;right:2px;top:2px;font-size:9px;font-weight:800;background:#d6293e;color:#fff;border-radius:5px;padding:0 3px;line-height:13px;z-index:1}
+.d .xh{position:absolute;right:1px;top:1px;font-size:13px;font-weight:900;background:#d6293e;color:#fff;border-radius:7px;padding:1px 5px;line-height:17px;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .yv{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:10px 8px 24px}
 .yvi{background:var(--bg);padding:6px 2px}
-.yvh{font-weight:800;font-size:16px;text-align:center;margin:0 0 2px}
-.yvs{font-size:11px;text-align:center;color:var(--mut);margin:0 0 8px}
-.yvg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 7px;max-width:640px;margin:0 auto}
-.ym h4{margin:0 0 2px;font-size:12px;text-align:center}
-.ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
-.ymg i{font-style:normal;font-size:8px;font-weight:700;text-align:center;line-height:12px;color:var(--mut)}
-.ymg b{font-size:10px;font-weight:800;text-align:center;line-height:16px;height:16px;border-radius:3px}
+.yvh{font-weight:800;font-size:22px;text-align:center;margin:0 0 2px}
+.yvs{font-size:14px;text-align:center;color:var(--mut);margin:0 0 8px}
+.yvg{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 10px;max-width:760px;margin:0 auto}
+.ym h4{margin:0 0 4px;font-size:17px;text-align:center}
+.ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.ymg i{font-style:normal;font-size:11px;font-weight:700;text-align:center;line-height:16px;color:var(--mut)}
+.ymg b{font-size:15px;font-weight:800;text-align:center;line-height:25px;height:25px;border-radius:4px}
 .ymg b.c-L{color:var(--Li);box-shadow:inset 0 0 0 1px var(--line)}
 .ymg b.fe{box-shadow:inset 0 0 0 2px #d6293e}
-.yvl{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:10px;margin-top:10px;color:var(--mut)}
-.yvl span{display:inline-flex;align-items:center;gap:3px}.yvl i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.yvl{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;margin-top:10px;color:var(--mut)}
+.yvl span{display:inline-flex;align-items:center;gap:3px}.yvi.exp{width:1180px;padding:18px 16px}.yvi.exp .yvg{grid-template-columns:repeat(4,1fr);max-width:none;gap:22px 18px}.yvi.exp .yvh{font-size:34px}.yvi.exp .yvs{font-size:20px;margin-bottom:16px}.yvi.exp .ym h4{font-size:24px}.yvi.exp .ymg{gap:3px}.yvi.exp .ymg i{font-size:15px;line-height:22px}.yvi.exp .ymg b{font-size:21px;line-height:36px;height:36px;border-radius:6px}.yvi.exp .yvl{font-size:18px;gap:8px 18px;margin-top:18px}.yvi.exp .yvl i{width:18px;height:18px}
+.yvl i{width:13px;height:13px;border-radius:2px;display:inline-block}
 .d .db{position:absolute;left:3px;bottom:2px;font-size:10px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:5px;padding:0 3px;line-height:14px;z-index:1}
 .crew{background:var(--card);border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:14px}.crew b{display:inline-block;min-width:64px}
 .cartw{overflow-x:auto;margin:8px -4px;border:1px solid var(--line);border-radius:12px}
@@ -239,7 +240,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 </main>
 <nav class="tabs" id="tabs" aria-label="Secciones"><button data-t="turnos" class="on">Turnos</button><button data-t="quien">Quién</button><button data-t="cartelera">Cartelera</button><button data-t="computo">Cómputo</button><button data-t="meses">Meses</button><button data-t="ajustes">Ajustes</button></nav>
 
-<div class="yv" id="yv" hidden><div class="yvi" id="yvi"></div><div class="row" style="max-width:640px;margin:10px auto 0"><button class="btn" id="yvx">Cerrar</button><button class="btn p" id="yvs">Guardar imagen</button></div><div id="yvimg" style="max-width:640px;margin:8px auto 0"></div></div>
+<div class="yv" id="yv" hidden><div class="yvi" id="yvi"></div><div class="row" style="max-width:760px;margin:10px auto 0"><button class="btn" id="yvx">Cerrar</button><button class="btn p" id="yvs">⬇ Descargar imagen</button></div><div id="yvimg" style="max-width:760px;margin:8px auto 0"></div></div>
 <div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
 <h3 id="sh"></h3><div class="note" id="sinfo"></div>
 <div class="crew" id="crew"></div>
@@ -543,7 +544,8 @@ const cls=(l?"ly-"+l:"c-"+(c==="-"?"D":c))+(g?" gr"+g:"")+(fest(t)?" fe":"");
 h+=`<b class="${cls}">${l?LLAB[l][0]:c==="-"?"–":c}${x?"+":""}</b>`}h+="</div></div>"}
 h+=`</div><div class="yvl"><span><i class="c-M"></i>Mañana</span><span><i class="c-T"></i>Tarde</span><span><i class="c-N"></i>Noche</span><span><i class="c-D"></i>– saliente</span><span><i class="ly-V"></i>V vacaciones</span><span><i class="ly-AP"></i>A AP</span><span><i class="ly-B"></i>B baja</span><span><i style="box-shadow:inset 0 0 0 2px #d6293e"></i>festivo</span><span>+ doblaje u horas extra</span>${S.pal==="rea"?`<span style="flex-basis:100%;justify-content:center">Grupos: ${["rojo","amarillo","verde","lila","azul","gris"].map((c,i)=>`<i class="gr${i+1}"></i>${i+1} ${c}`).join(" ")}</span>`:""}</div>`;
 $("yvi").innerHTML=h;$("yvimg").innerHTML=""}
-function yearCanvas(){const root=$("yvi"),R=root.getBoundingClientRect(),k=3,cv=document.createElement("canvas");cv.width=Math.ceil(R.width*k);cv.height=Math.ceil(R.height*k);const x=cv.getContext("2d");x.scale(k,k);
+function yearCanvas(){const root=$("yvi");root.classList.add("exp");try{return yearCanvas0(root)}finally{root.classList.remove("exp")}}
+function yearCanvas0(root){const R=root.getBoundingClientRect(),k=2,cv=document.createElement("canvas");cv.width=Math.ceil(R.width*k);cv.height=Math.ceil(R.height*k);const x=cv.getContext("2d");x.scale(k,k);
 const bg=getComputedStyle(root).backgroundColor;x.fillStyle=bg&&bg!=="rgba(0, 0, 0, 0)"?bg:"#fff";x.fillRect(0,0,R.width,R.height);
 const rr=(a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
 for(const el of root.querySelectorAll("*")){const cs=getComputedStyle(el),b=el.getBoundingClientRect(),X=b.left-R.left,Y=b.top-R.top,rad=parseFloat(cs.borderTopLeftRadius)||0;
@@ -555,10 +557,13 @@ const rs=[...rg.getClientRects()];x.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.
 if(rs.length<=1){const q=rs[0]||b;x.fillText(tn.textContent.replace(/\s+/g," ").trim(),q.left-R.left,q.top-R.top+q.height/2)}
 else{const words=tn.textContent.replace(/\s+/g," ").trim();let line="",li=0;const lines=[];for(const w of words.split(" ")){const tst=line?line+" "+w:w;if(x.measureText(tst).width>rs[li].width+2&&line){lines.push(line);line=w;li=Math.min(li+1,rs.length-1)}else line=tst}lines.push(line);lines.forEach((ln,i)=>{const q=rs[Math.min(i,rs.length-1)];x.fillText(ln,q.left-R.left,q.top-R.top+q.height/2)})}}}
 return cv}
+let DLNS=null;try{Promise.resolve(window.claude?.use?.("downloads")).then(d=>{DLNS=d||null}).catch(()=>{})}catch(e){}
 async function saveYV(){const cv=yearCanvas(),url=cv.toDataURL("image/png"),name=`turnos-${cy}.png`;
+if(DLNS){try{const blob=await new Promise(r=>cv.toBlob(r,"image/png"));await DLNS.save({filename:name,data:blob});$("yvimg").innerHTML=`<p class="note">Imagen descargada (${name}).</p>`;return}catch(e){if(e&&e.code==="declined")return;if(e&&e.code==="rate_limited"){$("yvimg").innerHTML=`<p class="note">Espera un momento y vuelve a pulsar.</p>`;return}}}
 if(window.Android&&Android.saveImage){try{const r=Android.saveImage(url.split(",")[1],name);if(r==="ok"){$("yvimg").innerHTML=`<p class="note">Imagen guardada en tu galería (carpeta «Mis turnos»).</p>`;return}}catch(e){}}
 try{const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const f=new File([blob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
-$("yvimg").innerHTML=`<p class="note">Mantén pulsada la imagen para guardarla, o <a href="${url}" download="${name}">descárgala aquí</a>. También puedes hacer una captura de pantalla.</p><img src="${url}" alt="Turnos ${cy}" style="width:100%;border:1px solid var(--line);border-radius:8px">`}
+{const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);try{a.click()}catch(e){}a.remove()}
+$("yvimg").innerHTML=`<p class="note">Si no se ha descargado, mantén pulsada la imagen para guardarla.</p><img src="${url}" alt="Turnos ${cy}" style="width:100%;border:1px solid var(--line);border-radius:8px">`}
 $("yvo").addEventListener("click",()=>{renderYV();$("yv").hidden=false;$("yv").scrollTop=0});
 $("yvx").addEventListener("click",()=>{$("yv").hidden=true});
 $("yvs").addEventListener("click",()=>{saveYV()});
