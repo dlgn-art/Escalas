@@ -146,6 +146,7 @@ table.cart th.who{cursor:pointer}
 .ymg b{position:relative}.ymg b .lv{position:absolute;right:-3px;top:-4px;font-size:8px;line-height:10px;padding:0 2px;border-radius:3px;font-weight:900;box-shadow:0 0 0 1px var(--bg)}
 .yvi.exp .ymg b .lv{font-size:13px;line-height:16px;padding:0 3px;right:-4px;top:-6px;border-radius:4px}
 .lyb-V{box-shadow:inset 0 0 0 3px var(--V)!important}.lyb-AP{box-shadow:inset 0 0 0 3px var(--A)!important}.lyb-B{box-shadow:inset 0 0 0 3px var(--B)!important}.lyb-O{box-shadow:inset 0 0 0 3px var(--O)!important}.lyb-AT{box-shadow:inset 0 0 0 3px #7a1020!important}.lyb-NA{box-shadow:inset 0 0 0 3px #7b4bc4!important}.lyb-SS{box-shadow:inset 0 0 0 3px #6b7280!important}
+.ymf{font-size:11px;text-align:center;color:var(--mut);margin-top:3px}.ymf b{color:var(--ink)}.yvi.exp .ymf{font-size:17px;margin-top:6px}
 .ymg b.c-L{color:var(--Li);box-shadow:inset 0 0 0 1px var(--line)}
 .ymg b.fe{box-shadow:inset 0 0 0 2px #d6293e}
 .yvk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:760px;margin:0 auto 12px}.yvk div{background:var(--card);border-radius:8px;padding:6px 4px;text-align:center}.yvk b{display:block;font-size:17px;font-weight:800}.yvk span{display:block;font-size:10px;color:var(--mut);line-height:1.2}.yvk .hi{background:var(--ink);color:var(--bg)}.yvk .hi span{color:var(--bg);opacity:.8}
@@ -576,9 +577,10 @@ function renderYV(){const y=cy,T=stats(y,0,11),D2=["L","M","X","J","V","S","D"];
 if(S.yvk!==false){const c=calc(y);h+=`<div class="yvk"><div><b>${fmt(T.h)}</b><span>horas que haces</span></div><div><b>${fmt(c.J)}</b><span>horas que deberías hacer (jornada)</span></div><div><b>${sg(c.after)}</b><span>cómputo${c.vPend?` (con ${c.vPlan} días de vac.)`:""}</span></div><div class="hi"><b>${c.oweNet?"Debes "+c.oweNet:c.apTot+" AP"}</b><span>${c.oweNet?"turno"+(c.oweNet>1?"s":""):"sin deber (de "+c.apMax+(c.X.ld?"+"+c.X.ld:"")+" por ley)"}${c.apH<c.apMax&&!c.oweNet?" · con los "+c.apMax+": −"+fmt(c.oweLaw)+" h":""}${c.exc?" · exceso "+fmt(c.excH)+" h":""}</span></div></div>`}
 h+=`<div class="yvg">`;
 for(let m=0;m<12;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),f=dow(utc(y,m,1));h+=`<div class="ym"><h4>${MES[m][0].toUpperCase()+MES[m].slice(1)}</h4><div class="ymg">${D2.map(x=>`<i>${x}</i>`).join("")}${"<i></i>".repeat(f)}`;
-for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t),g=myG(t),x=dbl(t).length||exAt(t);
+const cnt={M:0,T:0,N:0};for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t),g=myG(t),x=dbl(t).length||exAt(t);
 const cls="c-"+(c==="-"?"D":c)+(g?" gr"+g:"")+(fest(t)?" fe":"");
-h+=`<b class="${cls}">${lab(c)}${x?"+":""}${l?`<span class="lv ly-${l}">${LLAB[l][0]}</span>`:""}</b>`}h+="</div></div>"}
+h+=`<b class="${cls}">${lab(c)}${x?"+":""}${l?`<span class="lv ly-${l}">${LLAB[l][0]}</span>`:""}</b>`;const o=off(t);if(!o&&cnt[c]!=null)cnt[c]++;for(const z of dbl(t))if(cnt[z]!=null)cnt[z]++}
+{const ms=stats(y,m,m);h+=`</div><div class="ymf"><b>${fmt(ms.h)} h</b> · ${cnt.M} M · ${cnt.T} T · ${cnt.N} N</div></div>`}}
 h+=`</div><div class="yvl"><span><i class="c-M"></i>Mañana</span><span><i class="c-T"></i>Tarde</span><span><i class="c-N"></i>Noche</span><span><i class="c-D"></i>– saliente</span><span><i class="ly-V"></i>V vacaciones</span><span><i class="ly-AP"></i>A AP</span><span><i class="ly-B"></i>B baja</span><span><i style="box-shadow:inset 0 0 0 2px #d6293e"></i>festivo</span><span>+ doblaje u horas extra</span>${S.pal==="rea"?`<span style="flex-basis:100%;justify-content:center">Grupos: ${["rojo","amarillo","verde","lila","azul","gris"].map((c,i)=>`<i class="gr${i+1}"></i>${i+1} ${c}`).join(" ")}</span>`:""}</div>`;
 $("yvi").innerHTML=h;$("yvimg").innerHTML=""}
 function yearCanvas(){const root=$("yvi");root.classList.add("exp");try{return yearCanvas0(root)}finally{root.classList.remove("exp")}}
