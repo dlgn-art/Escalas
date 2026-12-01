@@ -209,6 +209,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <section class="tab" data-tab="computo" hidden>
 <h2 class="yr" style="margin-top:8px">Cómputo del año <select id="ysel" style="width:auto" aria-label="Año"></select></h2>
 <div id="bal"></div>
+<div id="perm"></div>
 </section>
 
 <section class="tab" data-tab="meses" hidden>
@@ -225,6 +226,10 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div class="sub" style="margin:0">Colores de los turnos</div>
 <div class="pals" id="pals"></div>
 <div class="set" id="set"></div>
+<div class="sub">Festivos locales de <span id="locy"></span></div>
+<p class="note" style="margin-top:0">Vienen puestos los de Ourense. Si tu concello tiene otros, cámbialos aquí (son 2 al año).</p>
+<div class="row"><input type="date" id="loc1" aria-label="Festivo local 1"><input type="date" id="loc2" aria-label="Festivo local 2"></div>
+<button class="lnk" id="locr">Volver a los de Ourense</button>
 <p class="note">Ciclo: la tabla de 35 semanas de Enfermería Reanimación. Cada número de la lista va una semana por delante del anterior: el 30 de noviembre de 2026 el nº 11 está en la semana 22, el nº 12 en la 23, y así hasta volver a la 1. Cada número guarda sus propios cambios, notas y vacaciones.</p>
 <p class="note">Cómo se calcula: jornada del SERGAS según la tabla de noches (acuerdo de abril de 2023, aplicada en 2026). Jornada = 1.529 h − 3 h por cada noche trabajada (las noches de doblaje también cuentan; las que tapas con vacaciones o AP no). A las horas de tu cuadrante se les resta esa jornada y las horas de los turnos que te tapan las vacaciones. Lo que sobra, en bloques de 7 h, son los AP que te tocan. Las vacaciones sobre turnos de más horas (noches, semanas cargadas) te dejan más AP. Un AP cogido en noche gasta 2. Baja y otros permisos cuentan las horas del turno que tapan. Si el SERGAS publica otra jornada para 2027, ponla en «Jornada anual manual».</p>
 <p class="note">Bajas y permisos: la baja por enfermedad común (IT), el accidente laboral o enfermedad profesional, el permiso por nacimiento (maternidad o paternidad) y los permisos retribuidos (matrimonio, fallecimiento, exámenes, formación, lactancia…) cuentan como tiempo trabajado: suman las horas del turno que tapan. Los días sin sueldo (licencia no retribuida) no suman horas, pero la jornada baja en proporción (jornada × (329 − días) ÷ 329). Las vacaciones y los AP no suman horas porque ya están descontados de la jornada.</p>
@@ -250,6 +255,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div class="opts" id="gps"></div></div>
 <div class="sub">Encima del turno</div>
 <div class="opts" id="lays"></div>
+<div id="ptw" style="display:none;margin-top:8px"><label for="pt">Tipo de permiso</label><select id="pt"><option value="">— Elige el tipo —</option></select><div class="note" id="ptn"></div></div>
 <div class="sub">Doblaje (turno extra a mayores)</div>
 <div class="opts" id="dbls"></div>
 <label for="exh">Horas extra este día (alargaste el turno, o en negativo si saliste antes)</label><input id="exh" type="number" step="0.5" min="-12" max="24" inputmode="decimal" placeholder="0">
@@ -264,6 +270,8 @@ const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const ROT=`M1 T1 N1 - L M2 T2|N2 - L L T3 N3 -|L M6 T6 N6 - L L|T2 N2 - L L T1 N1|- L M5 T5 N5 - M5|L M4 T4 N4 - L L|N1 - L M3 M3 L L|M6 T6 N6 - L M4 T4|N4 - L L T2 N2 -|L M5 T5 N5 - L L|T1 N1 - L L T3 N3|- L L T4 N4 - M4|M5 L L M5 T5 N5 -|L L M1 M1 M1 L L|M4 T4 N4 - L M3 T3|N3 - L L T6 N6 -|L M2 T2 N2 - L L|T6 N6 - L M5 T5 N5|- L L T1 N1 - M1|L L M3 T3 N3 - M3|L L M6 M6 M6 L L|M2 T2 N2 - L M5 T5|N5 - L L T1 N1 -|L M3 T3 N3 - L L|T4 N4 - L L T2 N2|- L L T6 N6 - M6|L T5 N5 - L M1 T1|L L M2 M2 M2 L L|M3 T3 N3 - L M6 T6|N6 - L L T4 N4 -|L M1 T1 N1 - L L|T5 N5 - L L T4 N4|- L L T2 N2 - M2|T3 N3 - L L T6 N6|- L M4 M4 M4 L L`.split("|").map(r=>r.split(" "));
 const SHIFTS=[["M","Mañana"],["T","Tarde"],["N","Noche"],["L","Libre"],["-","Saliente"]];
 const LAYS=[["","Nada"],["V","Vacaciones"],["AP","Libre disp."],["B","Baja IT"],["AT","Accidente laboral"],["NA","Nacimiento"],["O","Permiso retribuido"],["SS","Sin sueldo"]];
+const PT=[["fam1","Enfermedad grave, hospitalización u operación de familiar de 1er grado","5 días"],["fam2","Enfermedad grave, hospitalización u operación de familiar de 2º grado","4 días"],["fal1","Fallecimiento del cónyuge o familiar de 1er grado","3 días hábiles (5 si es en otra localidad), seguidos y justo después"],["fal2","Fallecimiento de familiar de 2º grado","2 días hábiles (4 si es en otra localidad), seguidos y justo después"],["mgrave","Accidente o enfermedad muy grave de familiar de 1er grado","hasta 30 días naturales por cada proceso"],["mat","Matrimonio o pareja de hecho","15 días naturales seguidos (antes o después del hecho)"],["form","Cursos de formación","28 h al año",28],["cong","Congresos","21 h al año",21],["exam","Exámenes finales","el día del examen"],["tras","Traslado de domicilio","1 día (2 si sois 2 o más); 2 o 4 días si cambias de área"],["med","Consulta médica especializada propia","el tiempo indispensable, máximo 1 día"],["acomp","Acompañar a revisión médica (hijo menor de 18 o mayor dependiente)","máximo 4 h"],["deber","Deber inexcusable","el tiempo indispensable"],["prenat","Exámenes prenatales o fecundación asistida","el tiempo preciso"],["lact","Lactancia acumulada","150 h acumuladas (o 1 h al día hasta los 12 meses)",150],["gest","Gestación","desde la semana 37"],["otro","Otro permiso retribuido",""]];
+const PTN=Object.fromEntries(PT.map(x=>[x[0],x]));
 const LLAB={V:"VAC",B:"BAJA",AP:"AP",O:"PERM",AT:"ACC",NA:"NAC",SS:"S/S"};
 const CREDIT=l=>l==="B"||l==="AT"||l==="NA"||l==="O";
 const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -282,7 +290,7 @@ x.n=Math.min(35,Math.max(1,+x.n||11));return x}
 try{S=JSON.parse($("estado").textContent)}catch(e){S={}}
 try{const l=JSON.parse(localStorage.getItem("turnos-diego")||"null");if(l&&l.ts>(S.ts||0))S=l}catch(e){}
 S=norm(S);
-const P=()=>{const d=S.data[S.n]||(S.data[S.n]={});d.ov=d.ov||{};d.notes=d.notes||{};d.vacY=d.vacY||{};d.dbl=d.dbl||{};d.gp=d.gp||{};d.ex=d.ex||{};
+const P=()=>{const d=S.data[S.n]||(S.data[S.n]={});d.ov=d.ov||{};d.notes=d.notes||{};d.vacY=d.vacY||{};d.dbl=d.dbl||{};d.gp=d.gp||{};d.ex=d.ex||{};d.pt=d.pt||{};
 if(!d.lay){d.lay={};for(const k in d.ov){const c=d.ov[k];if(["V","B","AP","O","E"].includes(c)){d.lay[k]=c==="E"?"AP":c;delete d.ov[k]}}}return d};
 const key=t=>new Date(t).toISOString().slice(0,10);
 const utc=(y,m,d)=>Date.UTC(y,m,d);
@@ -319,9 +327,10 @@ const FEST={
 2026:{"1-1":"Año Nuevo","1-6":"Reyes","2-17":"Martes de Entroido (local Ourense)","3-19":"San José (Galicia)","4-2":"Jueves Santo","4-3":"Viernes Santo","5-1":"Día del Trabajo","6-24":"San Juan (Galicia)","7-25":"Día de Galicia / Santiago","8-15":"Asunción","10-12":"Fiesta Nacional","11-11":"San Martiño (local Ourense)","12-8":"Inmaculada","12-25":"Navidad"},
 2027:{"1-1":"Año Nuevo","1-6":"Reyes","2-9":"Martes de Entroido (local Ourense)","3-19":"San José (Galicia)","3-25":"Jueves Santo","3-26":"Viernes Santo","5-1":"Día del Trabajo","5-17":"Día das Letras Galegas (Galicia)","10-12":"Fiesta Nacional","11-1":"Todos los Santos","11-11":"San Martiño (local Ourense)","12-6":"Constitución","12-8":"Inmaculada","12-25":"Navidad"}};
 function festName(t){const d=new Date(t),m=d.getUTCMonth()+1,dd=d.getUTCDate(),y=d.getUTCFullYear(),k=m+"-"+dd;
-if(FEST[y])return FEST[y][k]||"";
-const e=easter(y);if(t===e-3*DAY)return"Jueves Santo (previsto)";if(t===e-2*DAY)return"Viernes Santo (previsto)";if(t===e-47*DAY)return"Martes de Entroido (previsto, local Ourense)";
-const f={"1-1":"Año Nuevo","1-6":"Reyes","5-1":"Día del Trabajo","5-17":"Letras Galegas (previsto)","7-25":"Día de Galicia (previsto)","8-15":"Asunción","10-12":"Fiesta Nacional","11-1":"Todos los Santos","11-11":"San Martiño (previsto, local Ourense)","12-6":"Constitución","12-8":"Inmaculada","12-25":"Navidad"};return f[k]||""}
+const L=S.loc&&S.loc[y];if(L&&L.includes(k))return"Festivo local";const sk=v=>L&&v.includes("local")?"":v;
+if(FEST[y])return sk(FEST[y][k]||"");
+const e=easter(y);if(t===e-3*DAY)return"Jueves Santo (previsto)";if(t===e-2*DAY)return"Viernes Santo (previsto)";if(t===e-47*DAY)return sk("Martes de Entroido (previsto, local Ourense)");
+const f={"1-1":"Año Nuevo","1-6":"Reyes","5-1":"Día del Trabajo","5-17":"Letras Galegas (previsto)","7-25":"Día de Galicia (previsto)","8-15":"Asunción","10-12":"Fiesta Nacional","11-1":"Todos los Santos","11-11":"San Martiño (previsto, local Ourense)","12-6":"Constitución","12-8":"Inmaculada","12-25":"Navidad"};return sk(f[k]||"")}
 const fest=t=>!!festName(t);
 const habil=t=>dow(t)<5&&!fest(t);
 const now=new Date();const TODAY=utc(now.getFullYear(),now.getMonth(),now.getDate());
@@ -359,7 +368,7 @@ const dd=dbl(t);const gc=g?"gr"+g:"";if(dd.length&&!l){cls[1]="split"}else if(gc
 h+=`<button class="${cls.join(" ")}" data-k="${k}" aria-label="${d.getUTCDate()} ${MES[d.getUTCMonth()]}: ${c}${g}${l?", "+LLAB[l]:""}${P().notes[k]?", con nota":""}"><span class="n">${d.getUTCDate()}</span>${exAt(t)?`<span class="xh">${exAt(t)>0?"+":""}${fmt(exAt(t))}h</span>`:""}${dd.length&&!l?`<span class="hf top c-${c==="-"?"D":c} ${gc}"><span class="s">${c==="-"?"–":c}</span></span><span class="hf bot c-${dd[0]}"><span class="s">+${dd.join("")}</span></span>`:`<span class="s">${c==="-"?"–":c}</span>${g?`<span class="g">${g}</span>`:""}`}${l?`<span class="ly ly-${l}">${LLAB[l]}</span>`:""}${dd.length&&l?`<span class="db">+${dd.join("")}</span>`:""}</button>`}
 h+=`<div class="wk"><b>${fmt(wh)}</b>sem ${w}</div>`}
 $("cal").innerHTML=h;
-renderNotes();renderLive();renderBal();renderYear();renderChg();renderCart();
+renderNotes();renderLive();renderBal();renderYear();renderChg();renderCart();renderPerm();renderLoc();
 }
 function renderNotes(){
 const ks=Object.keys(P().notes).filter(k=>{const d=new Date(parse(k));return d.getUTCFullYear()===cy&&d.getUTCMonth()===cm}).sort();
@@ -398,7 +407,7 @@ for(const id of ["ysel","ysel2"]){const sel=$(id);sel.innerHTML="";for(let a=202
 }
 function renderChg(){
 const d=P(),ks=[...new Set([...Object.keys(d.ov),...Object.keys(d.lay),...Object.keys(d.dbl),...Object.keys(d.ex)])].filter(k=>k.startsWith(cy+"-")).sort();
-$("chg").innerHTML=ks.length?`<ul class="chg">${ks.map(k=>{const t=parse(k),dd=new Date(t),parts=[];if(d.ov[k])parts.push(`${esc(cell(t))} → ${esc(d.ov[k])}`);if(d.lay[k])parts.push(`${LLAB[d.lay[k]]} sobre ${esc(shift(t))}`);if(d.dbl[k]&&d.dbl[k].length)parts.push(`doblaje +${esc(d.dbl[k].join(", "))}`);if(d.ex[k])parts.push(`${d.ex[k]>0?"+":""}${fmt(d.ex[k])} h extra`);return`<li><b>${dd.getUTCDate()} ${MES3[dd.getUTCMonth()]}</b>: ${parts.join(" · ")}</li>`}).join("")}</ul>`:`<p class="note">En ${cy} todo sigue la rotación, sin vacaciones ni permisos marcados.</p>`;
+$("chg").innerHTML=ks.length?`<ul class="chg">${ks.map(k=>{const t=parse(k),dd=new Date(t),parts=[];if(d.ov[k])parts.push(`${esc(cell(t))} → ${esc(d.ov[k])}`);if(d.lay[k])parts.push(`${d.lay[k]==="O"&&d.pt[k]&&PTN[d.pt[k]]?"Permiso: "+esc(PTN[d.pt[k]][1].toLowerCase()):LLAB[d.lay[k]]} sobre ${esc(shift(t))}`);if(d.dbl[k]&&d.dbl[k].length)parts.push(`doblaje +${esc(d.dbl[k].join(", "))}`);if(d.ex[k])parts.push(`${d.ex[k]>0?"+":""}${fmt(d.ex[k])} h extra`);return`<li><b>${dd.getUTCDate()} ${MES3[dd.getUTCMonth()]}</b>: ${parts.join(" · ")}</li>`}).join("")}</ul>`:`<p class="note">En ${cy} todo sigue la rotación, sin vacaciones ni permisos marcados.</p>`;
 }
 let selDay=null,selNum=null,qT=null,qC="M";
 function renderQuien(){
@@ -476,8 +485,8 @@ const json=JSON.stringify(S).replace(/</g,"\\u003c");
 const html=SRC.replace(/(<script id="estado" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
 try{await art.publish(html);$("st").textContent="Guardado."}catch(e){$("st").textContent="Guardado en este dispositivo (no se pudo guardar en la nube)."}
 }
-let cur=null,pick=null,pickL="",pickD=[],pickG="";
-function openSheet(k){cur=k;const t=parse(k),d=new Date(t);pick=shift(t);pickL=layer(t);pickD=[...dbl(t)];pickG=myG(t);
+let cur=null,pick=null,pickL="",pickD=[],pickG="",pickT="";
+function openSheet(k){cur=k;const t=parse(k),d=new Date(t);pick=shift(t);pickL=layer(t);pickD=[...dbl(t)];pickG=myG(t);pickT=P().pt[k]||"";
 $("sh").textContent=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"][dow(t)]+" "+d.getUTCDate()+" de "+MES[d.getUTCMonth()];
 $("sinfo").textContent="Rotación: "+cell(t)+" (semana "+(rotWeek(t)+1)+" de 35)"+(festName(t)?" · Festivo: "+festName(t):"");
 $("nota").value=P().notes[k]||"";$("exh").value=P().ex[k]||"";drawOpts();$("sheet").classList.add("on");$("ok").focus()}
@@ -495,10 +504,12 @@ if(maxr>12)warn=`<div style="color:#d6293e;font-weight:700;margin-bottom:6px">Oj
 const prev=parse(cur)-DAY,ps=[shift(prev),...dbl(prev)].filter(x=>"MTN".includes(x)&&x.length===1&&!(off(prev)&&x===shift(prev)));const first=sp[0];
 if(first&&ps.length){const lastEnd=Math.max(...ps.map(x=>HR[x][1]))-24;const rest=HR[first][0]-lastEnd;if(rest<12)warn+=`<div style="color:#d6293e;font-weight:700;margin-bottom:6px">Ojo: solo ${rest} h de descanso desde el turno del día anterior. El mínimo son 12 h (art. 51), salvo excepciones.</div>`}}
 $("crew").innerHTML=warn+(mine.length?"<div class='sub' style='margin:0 0 6px'>Quién está contigo</div>"+mine.map(c=>{const l=crew(t,c);return`<div><b>${NAMES[c]}:</b> ${l.length?esc(l.join(", ")):"nadie más de la lista"}</div>`}).join(""):"<span class='note'>Este día no trabajas.</span>")+`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Ver todo el día (mañana, tarde y noche)</summary>${["M","T","N"].map(c=>{const l=[];for(let n=1;n<=35;n++){const lay=layN(n,t);if((shiftN(n,t)===c&&!lay)||dblN(n,t).includes(c)){const ce=ceN(n,t);l.push(esc(nm(n))+(n===S.n?" (tú)":"")+(ce[0]===c&&ce.length>1?" ("+esc(ce)+")":""))}}return`<div style="margin-top:6px"><b>${NAMES[c]} · ${l.length}:</b> ${l.join(", ")||"nadie"}</div>`}).join("")}</details>`}
+{$("ptw").style.display=pickL==="O"?"":"none";$("pt").value=pickT;const x=PTN[pickT];$("ptn").textContent=x&&x[2]?"Te corresponde: "+x[2]:""}
 $("lays").innerHTML=LAYS.map(([c,n])=>`<button class="opt ${c?"c-"+c:""}${c===pickL?" sel":""}" data-l="${c}"><b>${c?LLAB[c]:"—"}</b><small>${n}${c==="AP"&&w===2?" ×2":c==="V"||c==="AP"||c==="SS"?" · −"+sh(pick)+"h":CREDIT(c)?" · cuenta "+sh(pick)+"h":""}</small></button>`).join("");
 }
 function close(){$("sheet").classList.remove("on");cur=null}
 $("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;pick=b.dataset.c;pickG=cur&&pick===base(parse(cur))?grp(parse(cur)):"";drawOpts()});
+$("pt").addEventListener("change",e=>{pickT=e.target.value;drawOpts()});
 $("gps").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;pickG=b.dataset.g;drawOpts()});
 $("dbls").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const c=b.dataset.d;pickD=pickD.includes(c)?pickD.filter(x=>x!==c):[...pickD,c].sort((a,b)=>"MTN".indexOf(a)-"MTN".indexOf(b));drawOpts()});
 $("lays").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;pickL=b.dataset.l;drawOpts()});
@@ -506,11 +517,12 @@ $("ok").addEventListener("click",()=>{if(!cur)return;const t=parse(cur),d=P(),no
 if(pick!==base(t))d.ov[cur]=pick;else delete d.ov[cur];
 {const def=pick===base(t)&&"MTN".includes(pick)?grp(t):"";if("MTN".includes(pick)&&pick.length===1&&pickG!==def)d.gp[cur]=pickG||"0";else delete d.gp[cur]}
 if(pickL)d.lay[cur]=pickL;else delete d.lay[cur];
+if(pickL==="O"&&pickT)d.pt[cur]=pickT;else delete d.pt[cur];
 if(pickD.length)d.dbl[cur]=pickD;else delete d.dbl[cur];
 if(nota)d.notes[cur]=nota;else delete d.notes[cur];
 {const ex=parseFloat(String($("exh").value).replace(",","."));if(ex&&isFinite(ex))d.ex[cur]=Math.max(-12,Math.min(24,ex));else delete d.ex[cur]}
 close();render();save()});
-$("reset").addEventListener("click",()=>{if(!cur)return;const d=P();delete d.ov[cur];delete d.gp[cur];delete d.ex[cur];delete d.lay[cur];delete d.dbl[cur];close();render();save()});
+$("reset").addEventListener("click",()=>{if(!cur)return;const d=P();delete d.ov[cur];delete d.gp[cur];delete d.ex[cur];delete d.pt[cur];delete d.lay[cur];delete d.dbl[cur];close();render();save()});
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){close();$("yv").hidden=true}if(!cur&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()}});
 $("cal").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b)return;const k=b.dataset.k;
@@ -567,6 +579,24 @@ $("yvimg").innerHTML=`<p class="note">Si no se ha descargado, mantén pulsada la
 $("yvo").addEventListener("click",()=>{renderYV();$("yv").hidden=false;$("yv").scrollTop=0});
 $("yvx").addEventListener("click",()=>{$("yv").hidden=true});
 $("yvs").addEventListener("click",()=>{saveYV()});
+function renderPerm(){const y=cy,d=P(),u={};for(const k in d.lay){if(d.lay[k]!=="O"||!k.startsWith(y+"-"))continue;const ty=d.pt[k]||"otro",t=parse(k);u[ty]=u[ty]||{n:0,h:0};u[ty].n++;u[ty].h+=sh(shift(t))}
+const used=Object.keys(u);
+$("perm").innerHTML=`<h2>Permisos en ${y}</h2>`+(used.length?`<ul class="chg">${used.map(ty=>{const x=PTN[ty]||PTN.otro,v=u[ty],lim=x[3];return`<li><b>${esc(x[1])}</b>: ${v.n} día${v.n>1?"s":""} (${fmt(v.h)} h)${lim?` de ${lim} h${v.h>lim?` <b style="color:#d6293e">· te pasas ${fmt(v.h-lim)} h</b>`:` · te quedan ${fmt(lim-v.h)} h`}`:x[2]?` · ${esc(x[2])}`:""}</li>`}).join("")}</ul>`:`<p class="note">No has marcado permisos este año. Para marcar uno: abre el día, en «Encima del turno» elige PERM y luego el tipo.</p>`)+
+`<details class="nt" style="margin-top:10px"><summary>📖 Guía de permisos (Ley 2/2015 de empleo público de Galicia y RDL 5/2023)</summary><ul class="chg">${PT.filter(x=>x[2]).map(x=>`<li><b>${esc(x[1])}</b>: ${esc(x[2])}</li>`).join("")}
+<li><b>Nacimiento, madre biológica</b>: 22 semanas (6 obligatorias justo después del parto, 14 flexibles hasta que cumpla 12 meses y 2 más hasta los 8 años)</li>
+<li><b>Nacimiento, otro progenitor</b>: 19 semanas (6 obligatorias, 11 flexibles hasta los 12 meses y 2 más hasta los 8 años)</li>
+<li><b>Permiso parental (no retribuido)</b>: hasta 8 semanas hasta que el menor cumpla 8 años, avisando 15 días antes. Márcalo como «Sin sueldo».</li>
+<li><b>Sin sueldo</b>: hasta 3 meses cada 2 años, pidiéndolo con 15 días de antelación</li>
+<li><b>Cooperación o acción humanitaria</b>: hasta 6 meses, según necesidades del servicio</li>
+<li><b>Reducciones de jornada</b>: cuidado de familiar de 1er grado con enfermedad muy grave (hasta la mitad de la jornada, 1 mes retribuido); hijo con cáncer o enfermedad grave; guarda legal o familiar dependiente (con reducción de sueldo); violencia de género.</li>
+</ul><p class="note">Los permisos retribuidos cuentan como trabajado en el cómputo (suman las horas del turno que tapan). Resumen del folleto sindical; ante dudas, manda lo que diga tu servicio de personal.</p></details>`}
+function locDef(y){const out=[];if(FEST[y]){for(const k in FEST[y])if(FEST[y][k].includes("local"))out.push(k)}else{const e=easter(y)-47*DAY,d=new Date(e);out.push((d.getUTCMonth()+1)+"-"+d.getUTCDate(),"11-11")}return out}
+function renderLoc(){const y=cy,L=(S.loc&&S.loc[y])||locDef(y),iso=k=>{if(!k)return"";const[m,d]=k.split("-").map(Number);return`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`};
+$("locy").textContent=y;$("loc1").value=iso(L[0]);$("loc2").value=iso(L[1]);$("locr").style.display=S.loc&&S.loc[y]?"":"none"}
+function setLoc(){const y=cy,f=v=>{if(!v||!v.startsWith(y+"-"))return"";const[a,m,d]=v.split("-").map(Number);return m+"-"+d};const L=[f($("loc1").value),f($("loc2").value)].filter(Boolean);S.loc=S.loc||{};S.loc[y]=L;render();save()}
+$("loc1").addEventListener("change",setLoc);$("loc2").addEventListener("change",setLoc);
+$("locr").addEventListener("click",()=>{if(S.loc)delete S.loc[cy];render();save()});
+{const sel=$("pt");for(const x of PT){const o=document.createElement("option");o.value=x[0];o.textContent=x[1];sel.appendChild(o)}}
 applyPal();renderPals();renderSet();renderNames();render();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
