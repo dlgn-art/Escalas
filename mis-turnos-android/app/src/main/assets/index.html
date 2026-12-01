@@ -132,6 +132,20 @@ table.cart th.who{cursor:pointer}
 .sw{display:none}
 :root[data-pal=rea] .qp .sw{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:10px;vertical-align:middle}
 :root[data-pal=rea] .gleg{display:flex}.gleg{display:none;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin-top:8px}.gleg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.d .xh{position:absolute;right:2px;top:2px;font-size:9px;font-weight:800;background:#d6293e;color:#fff;border-radius:5px;padding:0 3px;line-height:13px;z-index:1}
+.yv{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:10px 8px 24px}
+.yvi{background:var(--bg);padding:6px 2px}
+.yvh{font-weight:800;font-size:16px;text-align:center;margin:0 0 2px}
+.yvs{font-size:11px;text-align:center;color:var(--mut);margin:0 0 8px}
+.yvg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 7px;max-width:640px;margin:0 auto}
+.ym h4{margin:0 0 2px;font-size:12px;text-align:center}
+.ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.ymg i{font-style:normal;font-size:8px;font-weight:700;text-align:center;line-height:12px;color:var(--mut)}
+.ymg b{font-size:10px;font-weight:800;text-align:center;line-height:16px;height:16px;border-radius:3px}
+.ymg b.c-L{color:var(--Li);box-shadow:inset 0 0 0 1px var(--line)}
+.ymg b.fe{box-shadow:inset 0 0 0 2px #d6293e}
+.yvl{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:10px;margin-top:10px;color:var(--mut)}
+.yvl span{display:inline-flex;align-items:center;gap:3px}.yvl i{width:10px;height:10px;border-radius:2px;display:inline-block}
 .d .db{position:absolute;left:3px;bottom:2px;font-size:10px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:5px;padding:0 3px;line-height:14px;z-index:1}
 .crew{background:var(--card);border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:14px}.crew b{display:inline-block;min-width:64px}
 .cartw{overflow-x:auto;margin:8px -4px;border:1px solid var(--line);border-radius:12px}
@@ -189,6 +203,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 </section>
 
 <section class="tab" data-tab="meses" hidden>
+<button class="btn p" id="yvo" style="width:100%;margin:8px 0 4px">📷 Ver todo el año en una foto</button>
 <h2 class="yr" style="margin-top:8px">Horas por mes <select id="ysel2" style="width:auto" aria-label="Año"></select></h2>
 <div class="scroll" id="year"></div>
 
@@ -216,6 +231,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 </main>
 <nav class="tabs" id="tabs" aria-label="Secciones"><button data-t="turnos" class="on">Turnos</button><button data-t="quien">Quién</button><button data-t="cartelera">Cartelera</button><button data-t="computo">Cómputo</button><button data-t="meses">Meses</button><button data-t="ajustes">Ajustes</button></nav>
 
+<div class="yv" id="yv" hidden><div class="yvi" id="yvi"></div><div class="row" style="max-width:640px;margin:10px auto 0"><button class="btn" id="yvx">Cerrar</button><button class="btn p" id="yvs">Guardar imagen</button></div><div id="yvimg" style="max-width:640px;margin:8px auto 0"></div></div>
 <div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
 <h3 id="sh"></h3><div class="note" id="sinfo"></div>
 <div class="crew" id="crew"></div>
@@ -227,6 +243,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div class="opts" id="lays"></div>
 <div class="sub">Doblaje (turno extra a mayores)</div>
 <div class="opts" id="dbls"></div>
+<label for="exh">Horas extra este día (alargaste el turno, o en negativo si saliste antes)</label><input id="exh" type="number" step="0.5" min="-12" max="24" inputmode="decimal" placeholder="0">
 <label for="nota">Nota del día</label><textarea id="nota" rows="3" maxlength="600" placeholder="Ej.: cambio con Pilar, curso, médico…"></textarea>
 <div class="row"><button class="btn" id="reset">Volver a rotación</button><button class="btn p" id="ok">Hecho</button></div>
 </div></div>
@@ -256,7 +273,7 @@ x.n=Math.min(35,Math.max(1,+x.n||11));return x}
 try{S=JSON.parse($("estado").textContent)}catch(e){S={}}
 try{const l=JSON.parse(localStorage.getItem("turnos-diego")||"null");if(l&&l.ts>(S.ts||0))S=l}catch(e){}
 S=norm(S);
-const P=()=>{const d=S.data[S.n]||(S.data[S.n]={});d.ov=d.ov||{};d.notes=d.notes||{};d.vacY=d.vacY||{};d.dbl=d.dbl||{};d.gp=d.gp||{};
+const P=()=>{const d=S.data[S.n]||(S.data[S.n]={});d.ov=d.ov||{};d.notes=d.notes||{};d.vacY=d.vacY||{};d.dbl=d.dbl||{};d.gp=d.gp||{};d.ex=d.ex||{};
 if(!d.lay){d.lay={};for(const k in d.ov){const c=d.ov[k];if(["V","B","AP","O","E"].includes(c)){d.lay[k]=c==="E"?"AP":c;delete d.ov[k]}}}return d};
 const key=t=>new Date(t).toISOString().slice(0,10);
 const utc=(y,m,d)=>Date.UTC(y,m,d);
@@ -283,7 +300,8 @@ const nm=n=>(S.names&&S.names[n]&&String(S.names[n]).trim())||("Nº "+n);
 function crew(t,c){const out=[];for(let n=1;n<=35;n++){if(n===S.n)continue;const l=layN(n,t);const on=(shiftN(n,t)===c&&!l)||dblN(n,t).includes(c);if(on){const ce=ceN(n,t);out.push(nm(n)+(ce[0]===c&&ce.length>1?" ("+ce+")":dblN(n,t).includes(c)?" (doblaje)":""))}}return out}
 const sh=c=>"MTN".includes(c)&&c.length===1?(+S.hours[c]||0):0;
 const off=t=>{const l=layer(t);return l==="V"||l==="AP"||l==="SS"};
-const hoursAt=t=>(off(t)?0:sh(shift(t)))+dbl(t).reduce((a,c)=>a+sh(c),0);
+const exAt=t=>+(P().ex[key(t)]||0);
+const hoursAt=t=>(off(t)?0:sh(shift(t)))+dbl(t).reduce((a,c)=>a+sh(c),0)+exAt(t);
 const isNight=t=>shift(t)==="N"&&!off(t);
 const nNights=t=>(isNight(t)?1:0)+dbl(t).filter(c=>c==="N").length;
 const weight=t=>shift(t)==="N"?2:1;
@@ -301,8 +319,8 @@ const now=new Date();const TODAY=utc(now.getFullYear(),now.getMonth(),now.getDat
 let cy,cm,mode="";
 try{const s=sessionStorage.getItem("turnos-mes");if(s){[cy,cm]=s.split("-").map(Number)}}catch(e){}
 if(cy==null){cy=now.getFullYear()<2027?2027:now.getFullYear();cm=now.getFullYear()<2027?0:now.getMonth()}
-function stats(y,m0,m1){const r={h:0,mt:0,n:0,vn:0,vh:0,ap:0,apH:0,vH:0,bn:0,pn:0,ss:0,nn:0,db:0,dbH:0,rot:0,days:0};
-for(let m=m0;m<=m1;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t);r.h+=hoursAt(t);r.rot+=sh(c);r.days++;
+function stats(y,m0,m1){const r={exH:0,ex:0,h:0,mt:0,n:0,vn:0,vh:0,ap:0,apH:0,vH:0,bn:0,pn:0,ss:0,nn:0,db:0,dbH:0,rot:0,days:0};
+for(let m=m0;m<=m1;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t);r.h+=hoursAt(t);r.rot+=sh(c);r.days++;if(exAt(t)){r.exH+=exAt(t);r.ex++}
 if((c==="M"||c==="T")&&!off(t))r.mt++;r.n+=nNights(t);for(const x of dbl(t)){r.db++;r.dbH+=sh(x);if(x!=="N")r.mt++}
 if(l==="V"){r.vn++;r.vH+=sh(c);if(habil(t))r.vh++}if(l==="AP"){r.ap+=weight(t);r.apH+=sh(c)}if(CREDIT(l)&&l!=="O")r.bn++;if(l==="O")r.pn++;if(l==="SS")r.ss++;if(P().notes[key(t)])r.nn++}}return r}
 const jornada=n=>{const j=parseFloat(S.jor);if(j>0)return j;return 1529-3*n};
@@ -321,7 +339,7 @@ function render(){
 try{sessionStorage.setItem("turnos-mes",cy+"-"+cm)}catch(e){}
 $("mt").textContent=MES[cm]+" "+cy;
 const st=stats(cy,cm,cm);
-$("kpi").innerHTML=`<div><span class="big">${fmt(st.h)}</span> <span>horas en ${MES[cm]}</span></div><span><b>${st.mt}</b> M/T · <b>${st.n}</b> noches${st.vn?` · <b>${st.vn}</b> vac.`:""}${st.ap?` · <b>${st.ap}</b> AP`:""}${st.bn?` · <b>${st.bn}</b> baja`:""}${st.pn?` · <b>${st.pn}</b> permiso`:""}${st.ss?` · <b>${st.ss}</b> sin sueldo`:""}${st.db?` · <b>${st.db}</b> doblaje${st.db>1?"s":""}`:""}${st.nn?` · <b style="color:#e11d48">${st.nn}</b> notas`:""}</span>`;
+$("kpi").innerHTML=`<div><span class="big">${fmt(st.h)}</span> <span>horas en ${MES[cm]}</span></div><span><b>${st.mt}</b> M/T · <b>${st.n}</b> noches${st.vn?` · <b>${st.vn}</b> vac.`:""}${st.ap?` · <b>${st.ap}</b> AP`:""}${st.bn?` · <b>${st.bn}</b> baja`:""}${st.pn?` · <b>${st.pn}</b> permiso`:""}${st.ss?` · <b>${st.ss}</b> sin sueldo`:""}${st.db?` · <b>${st.db}</b> doblaje${st.db>1?"s":""}`:""}${st.exH?` · <b>${st.exH>0?"+":""}${fmt(st.exH)}</b> h extra`:""}${st.nn?` · <b style="color:#e11d48">${st.nn}</b> notas`:""}</span>`;
 const first=utc(cy,cm,1);let t=first-dow(first)*DAY;const last=utc(cy,cm+1,0);
 let h=DOW.map(d=>`<div class="dh">${d}</div>`).join("")+`<div class="dh">h</div>`;
 while(t<=last){let wh=0;const w=rotWeek(t)+1;
@@ -329,7 +347,7 @@ for(let i=0;i<7;i++,t+=DAY){const c=shift(t),l=layer(t),k=key(t),d=new Date(t);w
 const cls=["d","c-"+(c==="-"?"D":c)];if(d.getUTCMonth()!==cm)cls.push("out");if(t===TODAY)cls.push("today");if(P().ov[k]||P().gp[k]!=null)cls.push("ch");if(fest(t))cls.push("fe");if(P().notes[k])cls.push("hn");if(l)cls.push("lay");
 const g=!l?myG(t):"";
 const dd=dbl(t);const gc=g?"gr"+g:"";if(dd.length&&!l){cls[1]="split"}else if(gc)cls.push(gc);
-h+=`<button class="${cls.join(" ")}" data-k="${k}" aria-label="${d.getUTCDate()} ${MES[d.getUTCMonth()]}: ${c}${g}${l?", "+LLAB[l]:""}${P().notes[k]?", con nota":""}"><span class="n">${d.getUTCDate()}</span>${dd.length&&!l?`<span class="hf top c-${c==="-"?"D":c} ${gc}"><span class="s">${c==="-"?"–":c}</span></span><span class="hf bot c-${dd[0]}"><span class="s">+${dd.join("")}</span></span>`:`<span class="s">${c==="-"?"–":c}</span>${g?`<span class="g">${g}</span>`:""}`}${l?`<span class="ly ly-${l}">${LLAB[l]}</span>`:""}${dd.length&&l?`<span class="db">+${dd.join("")}</span>`:""}</button>`}
+h+=`<button class="${cls.join(" ")}" data-k="${k}" aria-label="${d.getUTCDate()} ${MES[d.getUTCMonth()]}: ${c}${g}${l?", "+LLAB[l]:""}${P().notes[k]?", con nota":""}"><span class="n">${d.getUTCDate()}</span>${exAt(t)?`<span class="xh">${exAt(t)>0?"+":""}${fmt(exAt(t))}h</span>`:""}${dd.length&&!l?`<span class="hf top c-${c==="-"?"D":c} ${gc}"><span class="s">${c==="-"?"–":c}</span></span><span class="hf bot c-${dd[0]}"><span class="s">+${dd.join("")}</span></span>`:`<span class="s">${c==="-"?"–":c}</span>${g?`<span class="g">${g}</span>`:""}`}${l?`<span class="ly ly-${l}">${LLAB[l]}</span>`:""}${dd.length&&l?`<span class="db">+${dd.join("")}</span>`:""}</button>`}
 h+=`<div class="wk"><b>${fmt(wh)}</b>sem ${w}</div>`}
 $("cal").innerHTML=h;
 renderNotes();renderLive();renderBal();renderYear();renderChg();renderCart();
@@ -366,12 +384,12 @@ function renderYear(){
 const y=cy;let max=1;const rows=[];
 for(let m=0;m<12;m++){const s=stats(y,m,m);rows.push(s);max=Math.max(max,s.h)}
 const T=stats(y,0,11);
-$("year").innerHTML=`<table><thead><tr><th>Mes</th><th>Horas</th><th>M/T</th><th>N</th><th>Vac</th><th>AP</th><th>Baja</th></tr></thead><tbody>${rows.map((s,m)=>`<tr class="${m===cm?"cur":""}"><td style="width:40%">${MES[m]}<span class="bar" style="width:${(s.h/max*100).toFixed(1)}%"></span></td><td>${fmt(s.h)}</td><td>${s.mt}</td><td>${s.n}</td><td>${s.vn||""}</td><td>${s.ap||""}</td><td>${s.bn||""}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total ${y}</td><td>${fmt(T.h)}</td><td>${T.mt}</td><td>${T.n}</td><td>${T.vn}</td><td>${T.ap}</td><td>${T.bn}</td></tr></tfoot></table>`;
+$("year").innerHTML=`<table><thead><tr><th>Mes</th><th>Horas</th><th>M/T</th><th>N</th><th>Vac</th><th>AP</th><th>Baja</th><th>Extra</th></tr></thead><tbody>${rows.map((s,m)=>`<tr class="${m===cm?"cur":""}"><td style="width:40%">${MES[m]}<span class="bar" style="width:${(s.h/max*100).toFixed(1)}%"></span></td><td>${fmt(s.h)}</td><td>${s.mt}</td><td>${s.n}</td><td>${s.vn||""}</td><td>${s.ap||""}</td><td>${s.bn||""}</td><td>${s.exH?fmt(s.exH):""}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total ${y}</td><td>${fmt(T.h)}</td><td>${T.mt}</td><td>${T.n}</td><td>${T.vn}</td><td>${T.ap}</td><td>${T.bn}</td><td>${T.exH?fmt(T.exH):""}</td></tr></tfoot></table>`;
 for(const id of ["ysel","ysel2"]){const sel=$(id);sel.innerHTML="";for(let a=2026;a<=2040;a++){const o=document.createElement("option");o.value=a;o.textContent=a;if(a===y)o.selected=true;sel.appendChild(o)}}
 }
 function renderChg(){
-const d=P(),ks=[...new Set([...Object.keys(d.ov),...Object.keys(d.lay),...Object.keys(d.dbl)])].filter(k=>k.startsWith(cy+"-")).sort();
-$("chg").innerHTML=ks.length?`<ul class="chg">${ks.map(k=>{const t=parse(k),dd=new Date(t),parts=[];if(d.ov[k])parts.push(`${esc(cell(t))} → ${esc(d.ov[k])}`);if(d.lay[k])parts.push(`${LLAB[d.lay[k]]} sobre ${esc(shift(t))}`);if(d.dbl[k]&&d.dbl[k].length)parts.push(`doblaje +${esc(d.dbl[k].join(", "))}`);return`<li><b>${dd.getUTCDate()} ${MES3[dd.getUTCMonth()]}</b>: ${parts.join(" · ")}</li>`}).join("")}</ul>`:`<p class="note">En ${cy} todo sigue la rotación, sin vacaciones ni permisos marcados.</p>`;
+const d=P(),ks=[...new Set([...Object.keys(d.ov),...Object.keys(d.lay),...Object.keys(d.dbl),...Object.keys(d.ex)])].filter(k=>k.startsWith(cy+"-")).sort();
+$("chg").innerHTML=ks.length?`<ul class="chg">${ks.map(k=>{const t=parse(k),dd=new Date(t),parts=[];if(d.ov[k])parts.push(`${esc(cell(t))} → ${esc(d.ov[k])}`);if(d.lay[k])parts.push(`${LLAB[d.lay[k]]} sobre ${esc(shift(t))}`);if(d.dbl[k]&&d.dbl[k].length)parts.push(`doblaje +${esc(d.dbl[k].join(", "))}`);if(d.ex[k])parts.push(`${d.ex[k]>0?"+":""}${fmt(d.ex[k])} h extra`);return`<li><b>${dd.getUTCDate()} ${MES3[dd.getUTCMonth()]}</b>: ${parts.join(" · ")}</li>`}).join("")}</ul>`:`<p class="note">En ${cy} todo sigue la rotación, sin vacaciones ni permisos marcados.</p>`;
 }
 let selDay=null,selNum=null,qT=null,qC="M";
 function renderQuien(){
@@ -453,7 +471,7 @@ let cur=null,pick=null,pickL="",pickD=[],pickG="";
 function openSheet(k){cur=k;const t=parse(k),d=new Date(t);pick=shift(t);pickL=layer(t);pickD=[...dbl(t)];pickG=myG(t);
 $("sh").textContent=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"][dow(t)]+" "+d.getUTCDate()+" de "+MES[d.getUTCMonth()];
 $("sinfo").textContent="Rotación: "+cell(t)+" (semana "+(rotWeek(t)+1)+" de 35)"+(festName(t)?" · Festivo: "+festName(t):"");
-$("nota").value=P().notes[k]||"";drawOpts();$("sheet").classList.add("on");$("ok").focus()}
+$("nota").value=P().notes[k]||"";$("exh").value=P().ex[k]||"";drawOpts();$("sheet").classList.add("on");$("ok").focus()}
 function drawOpts(){
 $("opts").innerHTML=SHIFTS.map(([c,n])=>`<button class="opt c-${c==="-"?"D":c}${c===pick?" sel":""}" data-c="${esc(c)}"><b>${c==="-"?"–":c}</b><small>${n}${sh(c)?" · "+sh(c)+"h":""}</small></button>`).join("");
 const w=pick==="N"?2:1;
@@ -481,10 +499,11 @@ if(pick!==base(t))d.ov[cur]=pick;else delete d.ov[cur];
 if(pickL)d.lay[cur]=pickL;else delete d.lay[cur];
 if(pickD.length)d.dbl[cur]=pickD;else delete d.dbl[cur];
 if(nota)d.notes[cur]=nota;else delete d.notes[cur];
+{const ex=parseFloat(String($("exh").value).replace(",","."));if(ex&&isFinite(ex))d.ex[cur]=Math.max(-12,Math.min(24,ex));else delete d.ex[cur]}
 close();render();save()});
-$("reset").addEventListener("click",()=>{if(!cur)return;const d=P();delete d.ov[cur];delete d.gp[cur];delete d.lay[cur];delete d.dbl[cur];close();render();save()});
+$("reset").addEventListener("click",()=>{if(!cur)return;const d=P();delete d.ov[cur];delete d.gp[cur];delete d.ex[cur];delete d.lay[cur];delete d.dbl[cur];close();render();save()});
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")close();if(!cur&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){close();$("yv").hidden=true}if(!cur&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()}});
 $("cal").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b)return;const k=b.dataset.k;
 if(!mode){openSheet(k);return}
 const d=P();if(d.lay[k]===mode)delete d.lay[k];else d.lay[k]=mode;render();save()});
@@ -509,6 +528,32 @@ try{await navigator.clipboard.writeText(t);$("bkm").textContent="Copiado. Guárd
 $("bkr").addEventListener("click",()=>{try{const x=JSON.parse($("bk").value);if(!x||typeof x!=="object"||!x.data&&!x.ov)throw 0;S=norm(x);applyPal();renderPals();render();renderSet();renderNames();$("num").value=S.n;save();$("bkm").textContent="Datos restaurados."}catch(e){$("bkm").textContent="Ese texto no es una copia válida."}});
 {const ns=$("num");for(let i=1;i<=35;i++){const o=document.createElement("option");o.value=i;o.textContent="Nº "+i+(i===11?" (yo)":"");if(i===S.n)o.selected=true;ns.appendChild(o)}
 ns.addEventListener("change",()=>{S.n=+ns.value;render();save()})}
+function renderYV(){const y=cy,T=stats(y,0,11),D2=["L","M","X","J","V","S","D"];let h=`<div class="yvh">Turnos ${y} · ${esc(nm(S.n))}${(S.names||{})[S.n]?" (Nº "+S.n+")":""}</div><div class="yvs">${fmt(T.h)} h · ${T.mt} M/T · ${T.n} noches${T.vn?" · "+T.vn+" vac.":""}${T.ap?" · "+T.ap+" AP":""}${T.db?" · "+T.db+" doblajes":""}${T.exH?" · "+(T.exH>0?"+":"")+fmt(T.exH)+" h extra":""}</div><div class="yvg">`;
+for(let m=0;m<12;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),f=dow(utc(y,m,1));h+=`<div class="ym"><h4>${MES[m][0].toUpperCase()+MES[m].slice(1)}</h4><div class="ymg">${D2.map(x=>`<i>${x}</i>`).join("")}${"<i></i>".repeat(f)}`;
+for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t),g=!l?myG(t):"",x=dbl(t).length||exAt(t);
+const cls=(l?"ly-"+l:"c-"+(c==="-"?"D":c))+(g?" gr"+g:"")+(fest(t)?" fe":"");
+h+=`<b class="${cls}">${l?LLAB[l][0]:c==="-"?"–":c}${x?"+":""}</b>`}h+="</div></div>"}
+h+=`</div><div class="yvl"><span><i class="c-M"></i>Mañana</span><span><i class="c-T"></i>Tarde</span><span><i class="c-N"></i>Noche</span><span><i class="c-D"></i>– saliente</span><span><i class="ly-V"></i>V vacaciones</span><span><i class="ly-AP"></i>A AP</span><span><i class="ly-B"></i>B baja</span><span><i style="box-shadow:inset 0 0 0 2px #d6293e"></i>festivo</span><span>+ doblaje u horas extra</span>${S.pal==="rea"?`<span style="flex-basis:100%;justify-content:center">Grupos: ${["rojo","amarillo","verde","lila","azul","gris"].map((c,i)=>`<i class="gr${i+1}"></i>${i+1} ${c}`).join(" ")}</span>`:""}</div>`;
+$("yvi").innerHTML=h;$("yvimg").innerHTML=""}
+function yearCanvas(){const root=$("yvi"),R=root.getBoundingClientRect(),k=3,cv=document.createElement("canvas");cv.width=Math.ceil(R.width*k);cv.height=Math.ceil(R.height*k);const x=cv.getContext("2d");x.scale(k,k);
+const bg=getComputedStyle(root).backgroundColor;x.fillStyle=bg&&bg!=="rgba(0, 0, 0, 0)"?bg:"#fff";x.fillRect(0,0,R.width,R.height);
+const rr=(a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
+for(const el of root.querySelectorAll("*")){const cs=getComputedStyle(el),b=el.getBoundingClientRect(),X=b.left-R.left,Y=b.top-R.top,rad=parseFloat(cs.borderTopLeftRadius)||0;
+let fill=cs.backgroundColor;if(cs.backgroundImage&&cs.backgroundImage!=="none")fill="#6b7280";
+if(fill&&fill!=="rgba(0, 0, 0, 0)"&&fill!=="transparent"){x.fillStyle=fill;rr(X,Y,b.width,b.height,rad);x.fill()}
+const bs=cs.boxShadow;if(bs&&bs!=="none"&&bs.includes("inset")){const m=bs.match(/rgba?\([^)]*\)|#[0-9a-f]+/i),w=parseFloat((bs.match(/(\d+(\.\d+)?)px\s*(rgba?|#|inset|$)/)||[])[1])||1;const n=bs.replace(/rgba?\([^)]*\)/g,"").match(/[\d.]+px/g)||[];const lw=n.length>=4?parseFloat(n[3]):1;x.strokeStyle=m?m[0]:"#ccc";x.lineWidth=lw;rr(X+lw/2,Y+lw/2,b.width-lw,b.height-lw,rad);x.stroke()}
+for(const tn of el.childNodes){if(tn.nodeType!==3||!tn.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(tn);for(const q of rg.getClientRects()){}
+const rs=[...rg.getClientRects()];x.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.fillStyle=cs.color;x.textBaseline="middle";x.textAlign="left";
+if(rs.length<=1){const q=rs[0]||b;x.fillText(tn.textContent.replace(/\s+/g," ").trim(),q.left-R.left,q.top-R.top+q.height/2)}
+else{const words=tn.textContent.replace(/\s+/g," ").trim();let line="",li=0;const lines=[];for(const w of words.split(" ")){const tst=line?line+" "+w:w;if(x.measureText(tst).width>rs[li].width+2&&line){lines.push(line);line=w;li=Math.min(li+1,rs.length-1)}else line=tst}lines.push(line);lines.forEach((ln,i)=>{const q=rs[Math.min(i,rs.length-1)];x.fillText(ln,q.left-R.left,q.top-R.top+q.height/2)})}}}
+return cv}
+async function saveYV(){const cv=yearCanvas(),url=cv.toDataURL("image/png"),name=`turnos-${cy}.png`;
+if(window.Android&&Android.saveImage){try{const r=Android.saveImage(url.split(",")[1],name);if(r==="ok"){$("yvimg").innerHTML=`<p class="note">Imagen guardada en tu galería (carpeta «Mis turnos»).</p>`;return}}catch(e){}}
+try{const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const f=new File([blob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
+$("yvimg").innerHTML=`<p class="note">Mantén pulsada la imagen para guardarla, o <a href="${url}" download="${name}">descárgala aquí</a>. También puedes hacer una captura de pantalla.</p><img src="${url}" alt="Turnos ${cy}" style="width:100%;border:1px solid var(--line);border-radius:8px">`}
+$("yvo").addEventListener("click",()=>{renderYV();$("yv").hidden=false;$("yv").scrollTop=0});
+$("yvx").addEventListener("click",()=>{$("yv").hidden=true});
+$("yvs").addEventListener("click",()=>{saveYV()});
 applyPal();renderPals();renderSet();renderNames();render();
 }
 </script>
