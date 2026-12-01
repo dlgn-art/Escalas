@@ -383,7 +383,7 @@ L.innerHTML=`${mode==="V"?"Probando vacaciones":mode==="B"?"Poniendo bajas":"Pon
 }
 function renderBal(){
 const y=cy,c=calc(y),r=c.r;
-$("bal").innerHTML=`<div class="vin"><label for="vacy">Vacaciones que coges en ${y} (días naturales)</label><input id="vacy" type="number" min="0" max="60" inputmode="numeric" value="${c.vPlan}"></div>
+$("bal").innerHTML=`<div class="vin"><label for="vacy">Vacaciones que coges en ${y} (días naturales)</label><input id="vacy" type="number" min="0" max="60" inputmode="numeric" value="${c.vPlan}"><div class="note" style="margin-top:4px">Marcadas en el calendario: <b>${r.vn}</b> día${r.vn===1?"":"s"} natural${r.vn===1?"":"es"}, de ellos <b>${r.vh}</b> hábil${r.vh===1?"":"es"} (de lunes a viernes, sin festivos). Si las cuentas en días hábiles te corresponden <b>${22+c.X.vac}</b> (22${c.X.vac?" + "+c.X.vac+" por antigüedad":""}).</div></div>
 <div class="bal">
 <div class="box"><b>${fmt(r.rot)}</b><span>horas de tu cuadrante en ${y}</span></div>
 <div class="box"><b>${fmt(c.J)}</b><span>jornada SERGAS con ${r.n} noches${parseFloat(S.jor)>0?" (manual)":""}</span></div>
@@ -582,7 +582,15 @@ $("yvs").addEventListener("click",()=>{saveYV()});
 function renderPerm(){const y=cy,d=P(),u={};for(const k in d.lay){if(d.lay[k]!=="O"||!k.startsWith(y+"-"))continue;const ty=d.pt[k]||"otro",t=parse(k);u[ty]=u[ty]||{n:0,h:0};u[ty].n++;u[ty].h+=sh(shift(t))}
 const used=Object.keys(u);
 $("perm").innerHTML=`<h2>Permisos en ${y}</h2>`+(used.length?`<ul class="chg">${used.map(ty=>{const x=PTN[ty]||PTN.otro,v=u[ty],lim=x[3];return`<li><b>${esc(x[1])}</b>: ${v.n} día${v.n>1?"s":""} (${fmt(v.h)} h)${lim?` de ${lim} h${v.h>lim?` <b style="color:#d6293e">· te pasas ${fmt(v.h-lim)} h</b>`:` · te quedan ${fmt(lim-v.h)} h`}`:x[2]?` · ${esc(x[2])}`:""}</li>`}).join("")}</ul>`:`<p class="note">No has marcado permisos este año. Para marcar uno: abre el día, en «Encima del turno» elige PERM y luego el tipo.</p>`)+
-`<details class="nt" style="margin-top:10px"><summary>📖 Guía de permisos (Ley 2/2015 de empleo público de Galicia y RDL 5/2023)</summary><ul class="chg">${PT.filter(x=>x[2]).map(x=>`<li><b>${esc(x[1])}</b>: ${esc(x[2])}</li>`).join("")}
+`<details class="nt" style="margin-top:10px"><summary>🏖️ Vacaciones: qué dice la ley</summary><ul class="chg">
+<li><b>Duración</b>: al menos 30 días naturales al año (Estatuto Marco, art. 53) o 22 días hábiles (Ley 2/2015 de Galicia, art. 132), proporcional si no trabajas el año entero. Los sábados no cuentan como hábiles.</li>
+<li><b>Por antigüedad</b>: 23 días hábiles a los 15 años, 24 a los 20, 25 a los 25 y 26 a los 30 (1 día natural más por tramo, ya lo suma la app con tus años en Ajustes).</li>
+<li><b>Cuándo</b>: según la programación de tu servicio. Las embarazadas eligen periodo, y quien tiene hijos menores de 12 o dependientes a cargo tiene preferencia (familia numerosa, prioridad).</li>
+<li><b>Si coinciden</b> con baja (IT), nacimiento, adopción o lactancia, se cogen en otro momento, aunque sea pasado el año.</li>
+<li><b>No se pagan</b> en dinero, salvo al terminar la relación con el SERGAS.</li>
+<li>Al personal a turnos se le aplican igual (Estatuto Marco, art. 56.2).</li>
+</ul><p class="note">Fuente: <a href="https://oposergas.com/blog/vacaciones-personal-estatutario-sergas">oposergas.com</a>, con la Ley 55/2003 y la Ley 2/2015.</p></details>
+<details class="nt" style="margin-top:10px"><summary>📖 Guía de permisos (Ley 2/2015 de empleo público de Galicia y RDL 5/2023)</summary><ul class="chg">${PT.filter(x=>x[2]).map(x=>`<li><b>${esc(x[1])}</b>: ${esc(x[2])}</li>`).join("")}
 <li><b>Nacimiento, madre biológica</b>: 22 semanas (6 obligatorias justo después del parto, 14 flexibles hasta que cumpla 12 meses y 2 más hasta los 8 años)</li>
 <li><b>Nacimiento, otro progenitor</b>: 19 semanas (6 obligatorias, 11 flexibles hasta los 12 meses y 2 más hasta los 8 años)</li>
 <li><b>Permiso parental (no retribuido)</b>: hasta 8 semanas hasta que el menor cumpla 8 años, avisando 15 días antes. Márcalo como «Sin sueldo».</li>
