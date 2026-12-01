@@ -204,6 +204,11 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <section class="tab" data-tab="computo" hidden>
 <h2 class="yr" style="margin-top:8px">Cómputo del año <select id="ysel" style="width:auto" aria-label="Año"></select></h2>
 <div id="bal"></div>
+<h2>Calculadora de vacaciones</h2>
+<p class="note" style="margin-top:0">Pon cuántas mañanas, tardes y noches tuyas caen dentro de las vacaciones que quieres coger y te digo los AP que tendrías. Usa el resto de tu año tal como está (cambios, doblajes, bajas…), sin las vacaciones marcadas.</p>
+<div class="bal" style="grid-template-columns:repeat(3,1fr)"><div class="box"><label for="kM">Mañanas</label><input id="kM" type="number" min="0" max="60" inputmode="numeric" value="0"></div><div class="box"><label for="kT">Tardes</label><input id="kT" type="number" min="0" max="60" inputmode="numeric" value="0"></div><div class="box"><label for="kN">Noches</label><input id="kN" type="number" min="0" max="60" inputmode="numeric" value="0"></div></div>
+<button class="lnk" id="kfill">Rellenar con las vacaciones que tengo marcadas</button>
+<div id="kres"></div>
 <div id="perm"></div>
 </section>
 
@@ -373,7 +378,7 @@ const dd=dbl(t);const gc=g?"gr"+g:"";if(dd.length&&!l){cls[1]="split"}else if(gc
 h+=`<button class="${cls.join(" ")}" data-k="${k}" aria-label="${d.getUTCDate()} ${MES[d.getUTCMonth()]}: ${c}${g}${l?", "+LLAB[l]:""}${P().notes[k]?", con nota":""}"><span class="n">${d.getUTCDate()}</span>${P().hr[k]?`<span class="hrs">${esc(P().hr[k].ini)}–${esc(P().hr[k].fin)}</span>`:""}${exAt(t)?`<span class="xh">${exAt(t)>0?"+":""}${fmt(exAt(t))}h</span>`:""}${dd.length&&!l?`<span class="hf top c-${c==="-"?"D":c} ${gc}"><span class="s">${lab(c)}</span></span><span class="hf bot c-${dd[0]}"><span class="s">+${dd.join("")}</span></span>`:`<span class="s">${lab(c)}</span>${g?`<span class="g">${g}</span>`:""}`}${l?`<span class="ly ly-${l}">${LLAB[l]}</span>`:""}${dd.length&&l?`<span class="db">+${dd.join("")}</span>`:""}</button>`}
 h+=`<div class="wk"><b>${fmt(wh)}</b>sem ${w}</div>`}
 $("cal").innerHTML=h;
-renderNotes();renderLive();renderBal();renderYear();renderChg();renderCart();renderPerm();renderLoc();
+renderNotes();renderLive();renderBal();renderYear();renderChg();renderCart();renderPerm();renderLoc();renderCalc();
 }
 function renderNotes(){
 const ks=Object.keys(P().notes).filter(k=>{const d=new Date(parse(k));return d.getUTCFullYear()===cy&&d.getUTCMonth()===cm}).sort();
@@ -624,6 +629,16 @@ $("custa").addEventListener("click",()=>{S.cust=CUST().slice();S.cust.push({id:"
 $("cust").addEventListener("change",e=>{const box=e.target.closest(".cu");if(!box)return;const f=e.target.dataset.f;if(!f)return;const x=CUST()[+box.dataset.i];if(!x)return;x[f]=e.target.value.trim();if(f==="ab")x.ab=x.ab.toUpperCase();applyCust();renderCust();render();save()});
 $("cust").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S.cust=CUST().filter((_,i)=>i!==+b.dataset.del);applyCust();renderCust();render();save()});
 applyCust();renderCust();
+function renderCalc(){const y=cy,X=extras();let H=0,n=0,ss=0;
+for(let m=0;m<12;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(let d=1;d<=days;d++){const t=utc(y,m,d),l=layer(t);H+=hoursAt(t);if(l==="V"||l==="AP")H+=baseH(t);n+=nNights(t);if(l==="V"&&shift(t)==="N")n++;if(l==="SS")ss++}}
+const v=id=>Math.max(0,Math.floor(+$(id).value||0)),kM=v("kM"),kT=v("kT"),kN=v("kN");
+const tap=kM*sh("M")+kT*sh("T")+kN*sh("N"),nn=Math.max(0,n-kN),J=jornada(nn)*(ss?(329-ss)/329:1),after=H-tap-J,thr=+S.thr>0?+S.thr:3.5;
+let apH=0,owe=0;if(after>=0){apH=Math.floor(after/7);if(after-apH*7>=thr)apH++}else{const debt=-after;owe=Math.floor(debt/7);if(debt-owe*7>=thr)owe++}
+const net=apH+X.ld-owe;
+$("kres").innerHTML=`<div class="bal"><div class="box"><b>−${fmt(tap)}</b><span>horas que tapan (${kM} M, ${kT} T, ${kN} N)</span></div><div class="box"><b>${fmt(J)}</b><span>jornada con ${nn} noches trabajadas</span></div><div class="box"><b>${sg(after)}</b><span>cómputo: ${fmt(H-tap)} h hechas − ${fmt(J)} h</span></div><div class="box hi"><b>${net>=0?net+" AP":"Debes "+(-net)}</b><span>${net>=0?`${apH} por cómputo${X.ld?` + ${X.ld} por trienios`:""}${owe?` − ${owe}`:""}`:"turno"+(-net>1?"s":"")}</span></div></div>
+<p class="note">Cada mañana o tarde de vacaciones te resta ${fmt(sh("M"))} h del cómputo. Cada noche te resta ${fmt(sh("N")+3)} h: las ${fmt(sh("N"))} h de la noche y 3 h más de jornada, porque esa noche ya no la trabajas (jornada = 1.529 − 3 × noches). Por eso coger noches de vacaciones te deja menos AP.</p>`}
+$("kres").closest("section").addEventListener("input",e=>{if(["kM","kT","kN"].includes(e.target.id))renderCalc()});
+$("kfill").addEventListener("click",()=>{const y=cy,c={M:0,T:0,N:0};for(const k in P().lay){if(P().lay[k]!=="V"||!k.startsWith(y+"-"))continue;const x=shift(parse(k));if(c[x]!=null)c[x]++}$("kM").value=c.M;$("kT").value=c.T;$("kN").value=c.N;renderCalc()});
 applyPal();renderPals();renderSet();renderNames();render();
 }
 </script>
