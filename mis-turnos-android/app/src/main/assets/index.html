@@ -132,6 +132,7 @@ table.cart th.who{cursor:pointer}
 .sw{display:none}
 :root[data-pal=rea] .qp .sw{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:10px;vertical-align:middle}
 :root[data-pal=rea] .gleg{display:flex}.gleg{display:none;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin-top:8px}.gleg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.d .hrs{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:9px;font-weight:800;line-height:11px;z-index:1;opacity:.9}
 .d .xh{position:absolute;right:1px;top:1px;font-size:13px;font-weight:900;background:#d6293e;color:#fff;border-radius:7px;padding:1px 5px;line-height:17px;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .yv{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:10px 8px 24px}
 .yvi{background:var(--bg);padding:6px 2px}
@@ -219,6 +220,9 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <h2 style="margin-top:8px">Ajustes</h2>
 <div class="sub" style="margin:0">Colores de los turnos</div>
 <div class="pals" id="pals"></div>
+<div class="sub">Turnos específicos</div>
+<p class="note" style="margin-top:0">Crea tus propios turnos (por ejemplo «Corre turnos 9–17» o «Formación 8–14»). Luego, al tocar un día, salen junto a M, T y N y cuentan sus horas.</p>
+<div id="cust"></div><button class="btn" id="custa" style="width:100%;margin:6px 0 10px">+ Añadir turno específico</button>
 <div class="set" id="set"></div>
 <div class="sub">Festivos locales de <span id="locy"></span></div>
 <p class="note" style="margin-top:0">Vienen puestos los de Ourense. Si tu concello tiene otros, cámbialos aquí (son 2 al año).</p>
@@ -252,6 +256,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div id="ptw" style="display:none;margin-top:8px"><label for="pt">Tipo de permiso</label><select id="pt"><option value="">— Elige el tipo —</option></select><div class="note" id="ptn"></div></div>
 <div class="sub">Doblaje (turno extra a mayores)</div>
 <div class="opts" id="dbls"></div>
+<label>Horario a medida este día (opcional)</label><div class="row" style="margin-top:0"><input type="time" id="hri" aria-label="Entrada"><input type="time" id="hrf" aria-label="Salida"></div><div class="note" id="hrn" style="margin:2px 0 6px"></div>
 <label for="exh">Horas extra este día (alargaste el turno, o en negativo si saliste antes)</label><input id="exh" type="number" step="0.5" min="-12" max="24" inputmode="decimal" placeholder="0">
 <label for="nota">Nota del día</label><textarea id="nota" rows="3" maxlength="600" placeholder="Ej.: cambio con Pilar, curso, médico…"></textarea>
 <div class="row"><button class="btn" id="reset">Volver a rotación</button><button class="btn p" id="ok">Hecho</button></div>
@@ -284,7 +289,7 @@ x.n=Math.min(35,Math.max(1,+x.n||11));return x}
 try{S=JSON.parse($("estado").textContent)}catch(e){S={}}
 try{const l=JSON.parse(localStorage.getItem("turnos-diego")||"null");if(l&&l.ts>(S.ts||0))S=l}catch(e){}
 S=norm(S);
-const P=()=>{const d=S.data[S.n]||(S.data[S.n]={});d.ov=d.ov||{};d.notes=d.notes||{};d.vacY=d.vacY||{};d.dbl=d.dbl||{};d.gp=d.gp||{};d.ex=d.ex||{};d.pt=d.pt||{};
+const P=()=>{const d=S.data[S.n]||(S.data[S.n]={});d.ov=d.ov||{};d.notes=d.notes||{};d.vacY=d.vacY||{};d.dbl=d.dbl||{};d.gp=d.gp||{};d.ex=d.ex||{};d.pt=d.pt||{};d.hr=d.hr||{};
 if(!d.lay){d.lay={};for(const k in d.ov){const c=d.ov[k];if(["V","B","AP","O","E"].includes(c)){d.lay[k]=c==="E"?"AP":c;delete d.ov[k]}}}return d};
 const key=t=>new Date(t).toISOString().slice(0,10);
 const utc=(y,m,d)=>Date.UTC(y,m,d);
@@ -309,10 +314,16 @@ const ceN=(n,t)=>shiftN(n,t)+gpN(n,t);
 const myG=t=>gpN(S.n,t);
 const nm=n=>(S.names&&S.names[n]&&String(S.names[n]).trim())||("Nº "+n);
 function crew(t,c){const out=[];for(let n=1;n<=35;n++){if(n===S.n)continue;const l=layN(n,t);const on=(shiftN(n,t)===c&&!l)||dblN(n,t).includes(c);if(on){const ce=ceN(n,t);out.push(nm(n)+(ce[0]===c&&ce.length>1?" ("+ce+")":dblN(n,t).includes(c)?" (doblaje)":""))}}return out}
-const sh=c=>"MTN".includes(c)&&c.length===1?(+S.hours[c]||0):0;
+const CUST=()=>Array.isArray(S.cust)?S.cust:[];
+const cu=c=>CUST().find(x=>x.id===c);
+const tmin=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||"");return m?+m[1]*60+ +m[2]:null};
+const hrsOf=(a,b)=>{const x=tmin(a),y=tmin(b);if(x==null||y==null)return 0;let d=y-x;if(d<=0)d+=1440;return d/60};
+const lab=c=>c==="-"?"–":cu(c)?esc(cu(c).ab||"?"):esc(c);
+const sh=c=>"MTN".includes(c)&&c.length===1?(+S.hours[c]||0):cu(c)?hrsOf(cu(c).ini,cu(c).fin):0;
+const baseH=t=>{const h=P().hr[key(t)];return h?hrsOf(h.ini,h.fin):sh(shift(t))};
 const off=t=>{const l=layer(t);return l==="V"||l==="AP"||l==="SS"};
 const exAt=t=>+(P().ex[key(t)]||0);
-const hoursAt=t=>(off(t)?0:sh(shift(t)))+dbl(t).reduce((a,c)=>a+sh(c),0)+exAt(t);
+const hoursAt=t=>(off(t)?0:baseH(t))+dbl(t).reduce((a,c)=>a+sh(c),0)+exAt(t);
 const isNight=t=>shift(t)==="N"&&!off(t);
 const nNights=t=>(isNight(t)?1:0)+dbl(t).filter(c=>c==="N").length;
 const weight=t=>shift(t)==="N"?2:1;
@@ -331,10 +342,10 @@ const now=new Date();const TODAY=utc(now.getFullYear(),now.getMonth(),now.getDat
 let cy,cm,mode="";
 try{const s=sessionStorage.getItem("turnos-mes");if(s){[cy,cm]=s.split("-").map(Number)}}catch(e){}
 if(cy==null){cy=now.getFullYear()<2027?2027:now.getFullYear();cm=now.getFullYear()<2027?0:now.getMonth()}
-function stats(y,m0,m1){const r={exH:0,ex:0,h:0,mt:0,n:0,vn:0,vh:0,ap:0,apH:0,vH:0,bn:0,pn:0,ss:0,nn:0,db:0,dbH:0,rot:0,days:0};
-for(let m=m0;m<=m1;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t);r.h+=hoursAt(t);r.rot+=sh(c);r.days++;if(exAt(t)){r.exH+=exAt(t);r.ex++}
+function stats(y,m0,m1){const r={cu:0,exH:0,ex:0,h:0,mt:0,n:0,vn:0,vh:0,ap:0,apH:0,vH:0,bn:0,pn:0,ss:0,nn:0,db:0,dbH:0,rot:0,days:0};
+for(let m=m0;m<=m1;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t);r.h+=hoursAt(t);r.rot+=baseH(t);r.days++;if(exAt(t)){r.exH+=exAt(t);r.ex++}if(cu(c)&&!off(t))r.cu++;
 if((c==="M"||c==="T")&&!off(t))r.mt++;r.n+=nNights(t);for(const x of dbl(t)){r.db++;r.dbH+=sh(x);if(x!=="N")r.mt++}
-if(l==="V"){r.vn++;r.vH+=sh(c);if(habil(t))r.vh++}if(l==="AP"){r.ap+=weight(t);r.apH+=sh(c)}if(CREDIT(l)&&l!=="O")r.bn++;if(l==="O")r.pn++;if(l==="SS")r.ss++;if(P().notes[key(t)])r.nn++}}return r}
+if(l==="V"){r.vn++;r.vH+=baseH(t);if(habil(t))r.vh++}if(l==="AP"){r.ap+=weight(t);r.apH+=baseH(t)}if(CREDIT(l)&&l!=="O")r.bn++;if(l==="O")r.pn++;if(l==="SS")r.ss++;if(P().notes[key(t)])r.nn++}}return r}
 const jornada=n=>{const j=parseFloat(S.jor);if(j>0)return j;return 1529-3*n};
 const fmt=x=>(Math.round(x*10)/10).toLocaleString("es-ES");
 const sg=x=>(x>=0?"+":"−")+fmt(Math.abs(x));
@@ -351,7 +362,7 @@ function render(){
 try{sessionStorage.setItem("turnos-mes",cy+"-"+cm)}catch(e){}
 $("mt").textContent=MES[cm]+" "+cy;
 const st=stats(cy,cm,cm);
-$("kpi").innerHTML=`<div><span class="big">${fmt(st.h)}</span> <span>horas en ${MES[cm]}</span></div><span><b>${st.mt}</b> M/T · <b>${st.n}</b> noches${st.vn?` · <b>${st.vn}</b> vac.`:""}${st.ap?` · <b>${st.ap}</b> AP`:""}${st.bn?` · <b>${st.bn}</b> baja`:""}${st.pn?` · <b>${st.pn}</b> permiso`:""}${st.ss?` · <b>${st.ss}</b> sin sueldo`:""}${st.db?` · <b>${st.db}</b> doblaje${st.db>1?"s":""}`:""}${st.exH?` · <b>${st.exH>0?"+":""}${fmt(st.exH)}</b> h extra`:""}${st.nn?` · <b style="color:#e11d48">${st.nn}</b> notas`:""}</span>`;
+$("kpi").innerHTML=`<div><span class="big">${fmt(st.h)}</span> <span>horas en ${MES[cm]}</span></div><span><b>${st.mt}</b> M/T · <b>${st.n}</b> noches${st.vn?` · <b>${st.vn}</b> vac.`:""}${st.ap?` · <b>${st.ap}</b> AP`:""}${st.bn?` · <b>${st.bn}</b> baja`:""}${st.pn?` · <b>${st.pn}</b> permiso`:""}${st.ss?` · <b>${st.ss}</b> sin sueldo`:""}${st.cu?` · <b>${st.cu}</b> especial${st.cu>1?"es":""}`:""}${st.db?` · <b>${st.db}</b> doblaje${st.db>1?"s":""}`:""}${st.exH?` · <b>${st.exH>0?"+":""}${fmt(st.exH)}</b> h extra`:""}${st.nn?` · <b style="color:#e11d48">${st.nn}</b> notas`:""}</span>`;
 const first=utc(cy,cm,1);let t=first-dow(first)*DAY;const last=utc(cy,cm+1,0);
 let h=DOW.map(d=>`<div class="dh">${d}</div>`).join("")+`<div class="dh">h</div>`;
 while(t<=last){let wh=0;const w=rotWeek(t)+1;
@@ -359,7 +370,7 @@ for(let i=0;i<7;i++,t+=DAY){const c=shift(t),l=layer(t),k=key(t),d=new Date(t);w
 const cls=["d","c-"+(c==="-"?"D":c)];if(d.getUTCMonth()!==cm)cls.push("out");if(t===TODAY)cls.push("today");if(P().ov[k]||P().gp[k]!=null)cls.push("ch");if(fest(t))cls.push("fe");if(P().notes[k])cls.push("hn");if(l)cls.push("lay");
 const g=!l?myG(t):"";
 const dd=dbl(t);const gc=g?"gr"+g:"";if(dd.length&&!l){cls[1]="split"}else if(gc)cls.push(gc);
-h+=`<button class="${cls.join(" ")}" data-k="${k}" aria-label="${d.getUTCDate()} ${MES[d.getUTCMonth()]}: ${c}${g}${l?", "+LLAB[l]:""}${P().notes[k]?", con nota":""}"><span class="n">${d.getUTCDate()}</span>${exAt(t)?`<span class="xh">${exAt(t)>0?"+":""}${fmt(exAt(t))}h</span>`:""}${dd.length&&!l?`<span class="hf top c-${c==="-"?"D":c} ${gc}"><span class="s">${c==="-"?"–":c}</span></span><span class="hf bot c-${dd[0]}"><span class="s">+${dd.join("")}</span></span>`:`<span class="s">${c==="-"?"–":c}</span>${g?`<span class="g">${g}</span>`:""}`}${l?`<span class="ly ly-${l}">${LLAB[l]}</span>`:""}${dd.length&&l?`<span class="db">+${dd.join("")}</span>`:""}</button>`}
+h+=`<button class="${cls.join(" ")}" data-k="${k}" aria-label="${d.getUTCDate()} ${MES[d.getUTCMonth()]}: ${c}${g}${l?", "+LLAB[l]:""}${P().notes[k]?", con nota":""}"><span class="n">${d.getUTCDate()}</span>${P().hr[k]?`<span class="hrs">${esc(P().hr[k].ini)}–${esc(P().hr[k].fin)}</span>`:""}${exAt(t)?`<span class="xh">${exAt(t)>0?"+":""}${fmt(exAt(t))}h</span>`:""}${dd.length&&!l?`<span class="hf top c-${c==="-"?"D":c} ${gc}"><span class="s">${lab(c)}</span></span><span class="hf bot c-${dd[0]}"><span class="s">+${dd.join("")}</span></span>`:`<span class="s">${lab(c)}</span>${g?`<span class="g">${g}</span>`:""}`}${l?`<span class="ly ly-${l}">${LLAB[l]}</span>`:""}${dd.length&&l?`<span class="db">+${dd.join("")}</span>`:""}</button>`}
 h+=`<div class="wk"><b>${fmt(wh)}</b>sem ${w}</div>`}
 $("cal").innerHTML=h;
 renderNotes();renderLive();renderBal();renderYear();renderChg();renderCart();renderPerm();renderLoc();
@@ -400,8 +411,8 @@ $("year").innerHTML=`<table><thead><tr><th>Mes</th><th>Horas</th><th>M/T</th><th
 for(const id of ["ysel","ysel2"]){const sel=$(id);sel.innerHTML="";for(let a=2026;a<=2040;a++){const o=document.createElement("option");o.value=a;o.textContent=a;if(a===y)o.selected=true;sel.appendChild(o)}}
 }
 function renderChg(){
-const d=P(),ks=[...new Set([...Object.keys(d.ov),...Object.keys(d.lay),...Object.keys(d.dbl),...Object.keys(d.ex)])].filter(k=>k.startsWith(cy+"-")).sort();
-$("chg").innerHTML=ks.length?`<ul class="chg">${ks.map(k=>{const t=parse(k),dd=new Date(t),parts=[];if(d.ov[k])parts.push(`${esc(cell(t))} → ${esc(d.ov[k])}`);if(d.lay[k])parts.push(`${d.lay[k]==="O"&&d.pt[k]&&PTN[d.pt[k]]?"Permiso: "+esc(PTN[d.pt[k]][1].toLowerCase()):LLAB[d.lay[k]]} sobre ${esc(shift(t))}`);if(d.dbl[k]&&d.dbl[k].length)parts.push(`doblaje +${esc(d.dbl[k].join(", "))}`);if(d.ex[k])parts.push(`${d.ex[k]>0?"+":""}${fmt(d.ex[k])} h extra`);return`<li><b>${dd.getUTCDate()} ${MES3[dd.getUTCMonth()]}</b>: ${parts.join(" · ")}</li>`}).join("")}</ul>`:`<p class="note">En ${cy} todo sigue la rotación, sin vacaciones ni permisos marcados.</p>`;
+const d=P(),ks=[...new Set([...Object.keys(d.ov),...Object.keys(d.lay),...Object.keys(d.dbl),...Object.keys(d.ex),...Object.keys(d.hr)])].filter(k=>k.startsWith(cy+"-")).sort();
+$("chg").innerHTML=ks.length?`<ul class="chg">${ks.map(k=>{const t=parse(k),dd=new Date(t),parts=[];if(d.ov[k])parts.push(`${esc(cell(t))} → ${lab(d.ov[k])}`);if(d.lay[k])parts.push(`${d.lay[k]==="O"&&d.pt[k]&&PTN[d.pt[k]]?"Permiso: "+esc(PTN[d.pt[k]][1].toLowerCase()):LLAB[d.lay[k]]} sobre ${esc(shift(t))}`);if(d.dbl[k]&&d.dbl[k].length)parts.push(`doblaje +${esc(d.dbl[k].join(", "))}`);if(d.hr[k])parts.push(`horario ${esc(d.hr[k].ini)}–${esc(d.hr[k].fin)}`);if(d.ex[k])parts.push(`${d.ex[k]>0?"+":""}${fmt(d.ex[k])} h extra`);return`<li><b>${dd.getUTCDate()} ${MES3[dd.getUTCMonth()]}</b>: ${parts.join(" · ")}</li>`}).join("")}</ul>`:`<p class="note">En ${cy} todo sigue la rotación, sin vacaciones ni permisos marcados.</p>`;
 }
 let selDay=null,selNum=null,qT=null,qC="M";
 function renderQuien(){
@@ -429,7 +440,7 @@ const n=selNum,days=new Date(Date.UTC(cy,cm+1,0)).getUTCDate(),f=utc(cy,cm,1);le
 for(let i=0;i<dow(f);i++)cells+="<span style='border:0'></span>";
 for(let d=1;d<=days;d++){const t=utc(cy,cm,d),c=shiftN(n,t),l=layN(n,t),db=dblN(n,t),ce=cellN(n,t);
 if(!(l==="V"||l==="AP"||l==="SS"))hrs+=sh(c);for(const x of db)hrs+=sh(x);
-cells+=`<span class="${l?"ly-"+l:"c-"+(c==="-"?"D":c)}${!l&&ce[0]===c&&ce.length>1&&"MTN".includes(c)?" gr"+ce.slice(1):""}"><small>${d}</small>${l?LLAB[l]:c==="-"?"–":c}${db.length?"+"+db.join(""):""}${!l&&ce[0]===c&&ce.length>1?`<small>${esc(ce.slice(1))}</small>`:""}</span>`}
+cells+=`<span class="${l?"ly-"+l:"c-"+(c==="-"?"D":c)}${!l&&ce[0]===c&&ce.length>1&&"MTN".includes(c)?" gr"+ce.slice(1):""}"><small>${d}</small>${l?LLAB[l]:lab(c)}${db.length?"+"+db.join(""):""}${!l&&ce[0]===c&&ce.length>1?`<small>${esc(ce.slice(1))}</small>`:""}</span>`}
 el.innerHTML=`<div class="nump"><div class="hd"><div><label for="cnm">Nombre del Nº ${n}${n===S.n?" (tú)":""}</label><input id="cnm" data-n="${n}" maxlength="30" placeholder="Nº ${n}" value="${esc((S.names||{})[n]||"")}"></div><button class="nb" id="cnx" aria-label="Cerrar">×</button></div>
 <div class="note" style="margin-top:6px">${MES[cm]} ${cy}: ${fmt(hrs)} h</div>
 <div class="mini">${DOW.map(x=>`<span style="border:0;font-size:11px;color:var(--mut)">${x}</span>`).join("")}${cells}</div></div>`;
@@ -450,7 +461,7 @@ const cnt={M:Array(days+1).fill(0),T:Array(days+1).fill(0),N:Array(days+1).fill(
 for(let n=1;n<=35;n++){h+=`<tr data-n="${n}" class="${n===S.n?"me":""}"><th class="who" title="${esc(nm(n))}">${n}${S.names&&S.names[n]?" "+esc(S.names[n]):""}</th>`;
 for(let d=1;d<=days;d++){const t=utc(cy,cm,d),c=shiftN(n,t),l=layN(n,t),db=dblN(n,t);
 if(!l&&cnt[c])cnt[c][d]++;for(const x of db)cnt[x][d]++;
-const show=l?LLAB[l][0]:c==="-"?"–":c;const ce2=ceN(n,t);const cls=(l?"ly-"+l:"c-"+(c==="-"?"D":c))+(!l&&"MTN".includes(c)&&ce2[0]===c&&ce2.length>1?" gr"+ce2.slice(1):"");
+const show=l?LLAB[l][0]:lab(c);const ce2=ceN(n,t);const cls=(l?"ly-"+l:"c-"+(c==="-"?"D":c))+(!l&&"MTN".includes(c)&&ce2[0]===c&&ce2.length>1?" gr"+ce2.slice(1):"");
 h+=`<td data-d="${d}" class="${cls}${d===selDay?" sel":""}">${show}${db.length?"+":""}</td>`}
 h+="</tr>"}
 h+="</tbody><tfoot>"+["M","T","N"].map(c=>`<tr><th class="who">${c}</th>${cnt[c].slice(1).map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")+"</tfoot>";
@@ -483,9 +494,9 @@ let cur=null,pick=null,pickL="",pickD=[],pickG="",pickT="";
 function openSheet(k){cur=k;const t=parse(k),d=new Date(t);pick=shift(t);pickL=layer(t);pickD=[...dbl(t)];pickG=myG(t);pickT=P().pt[k]||"";
 $("sh").textContent=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"][dow(t)]+" "+d.getUTCDate()+" de "+MES[d.getUTCMonth()];
 $("sinfo").textContent="Rotación: "+cell(t)+" (semana "+(rotWeek(t)+1)+" de 35)"+(festName(t)?" · Festivo: "+festName(t):"");
-$("nota").value=P().notes[k]||"";$("exh").value=P().ex[k]||"";drawOpts();$("sheet").classList.add("on");$("ok").focus()}
+$("nota").value=P().notes[k]||"";$("exh").value=P().ex[k]||"";{const h=P().hr[k];$("hri").value=h?h.ini:"";$("hrf").value=h?h.fin:"";hrNote()}drawOpts();$("sheet").classList.add("on");$("ok").focus()}
 function drawOpts(){
-$("opts").innerHTML=SHIFTS.map(([c,n])=>`<button class="opt c-${c==="-"?"D":c}${c===pick?" sel":""}" data-c="${esc(c)}"><b>${c==="-"?"–":c}</b><small>${n}${sh(c)?" · "+sh(c)+"h":""}</small></button>`).join("");
+$("opts").innerHTML=[...SHIFTS,...CUST().map(x=>[x.id,x.name||x.ab])].map(([c,n])=>`<button class="opt c-${c==="-"?"D":c}${c===pick?" sel":""}" data-c="${esc(c)}"><b>${lab(c)}</b><small>${esc(n)}${sh(c)?" · "+fmt(sh(c))+"h":""}</small></button>`).join("");
 const w=pick==="N"?2:1;
 {const on="MTN".includes(pick)&&pick.length===1;$("gpw").style.display=on?"":"none";
 if(on)$("gps").innerHTML=["","1","2","3","4","5","6"].map(g=>`<button class="opt${g?" c-"+pick+" gr"+g:""}${g===pickG?" sel":""}" data-g="${g}"><b>${g?pick+g:pick}</b><small>${g?"Grupo "+g:"Sin grupo"}</small></button>`).join("")}
@@ -514,9 +525,10 @@ if(pickL)d.lay[cur]=pickL;else delete d.lay[cur];
 if(pickL==="O"&&pickT)d.pt[cur]=pickT;else delete d.pt[cur];
 if(pickD.length)d.dbl[cur]=pickD;else delete d.dbl[cur];
 if(nota)d.notes[cur]=nota;else delete d.notes[cur];
+{const a=$("hri").value,b=$("hrf").value;if(a&&b)d.hr[cur]={ini:a,fin:b};else delete d.hr[cur]}
 {const ex=parseFloat(String($("exh").value).replace(",","."));if(ex&&isFinite(ex))d.ex[cur]=Math.max(-12,Math.min(24,ex));else delete d.ex[cur]}
 close();render();save()});
-$("reset").addEventListener("click",()=>{if(!cur)return;const d=P();delete d.ov[cur];delete d.gp[cur];delete d.ex[cur];delete d.pt[cur];delete d.lay[cur];delete d.dbl[cur];close();render();save()});
+$("reset").addEventListener("click",()=>{if(!cur)return;const d=P();delete d.ov[cur];delete d.gp[cur];delete d.ex[cur];delete d.pt[cur];delete d.hr[cur];delete d.lay[cur];delete d.dbl[cur];close();render();save()});
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){close();$("yv").hidden=true}if(!cur&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()}});
 $("cal").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b)return;const k=b.dataset.k;
@@ -549,7 +561,7 @@ h+=`<div class="yvg">`;
 for(let m=0;m<12;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),f=dow(utc(y,m,1));h+=`<div class="ym"><h4>${MES[m][0].toUpperCase()+MES[m].slice(1)}</h4><div class="ymg">${D2.map(x=>`<i>${x}</i>`).join("")}${"<i></i>".repeat(f)}`;
 for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t),g=!l?myG(t):"",x=dbl(t).length||exAt(t);
 const cls=(l?"ly-"+l:"c-"+(c==="-"?"D":c))+(g?" gr"+g:"")+(fest(t)?" fe":"");
-h+=`<b class="${cls}">${l?LLAB[l][0]:c==="-"?"–":c}${x?"+":""}</b>`}h+="</div></div>"}
+h+=`<b class="${cls}">${l?LLAB[l][0]:lab(c)}${x?"+":""}</b>`}h+="</div></div>"}
 h+=`</div><div class="yvl"><span><i class="c-M"></i>Mañana</span><span><i class="c-T"></i>Tarde</span><span><i class="c-N"></i>Noche</span><span><i class="c-D"></i>– saliente</span><span><i class="ly-V"></i>V vacaciones</span><span><i class="ly-AP"></i>A AP</span><span><i class="ly-B"></i>B baja</span><span><i style="box-shadow:inset 0 0 0 2px #d6293e"></i>festivo</span><span>+ doblaje u horas extra</span>${S.pal==="rea"?`<span style="flex-basis:100%;justify-content:center">Grupos: ${["rojo","amarillo","verde","lila","azul","gris"].map((c,i)=>`<i class="gr${i+1}"></i>${i+1} ${c}`).join(" ")}</span>`:""}</div>`;
 $("yvi").innerHTML=h;$("yvimg").innerHTML=""}
 function yearCanvas(){const root=$("yvi");root.classList.add("exp");try{return yearCanvas0(root)}finally{root.classList.remove("exp")}}
@@ -602,6 +614,16 @@ function setLoc(){const y=cy,f=v=>{if(!v||!v.startsWith(y+"-"))return"";const[a,
 $("loc1").addEventListener("change",setLoc);$("loc2").addEventListener("change",setLoc);
 $("locr").addEventListener("click",()=>{if(S.loc)delete S.loc[cy];render();save()});
 {const sel=$("pt");for(const x of PT){const o=document.createElement("option");o.value=x[0];o.textContent=x[1];sel.appendChild(o)}}
+function hrNote(){const a=$("hri").value,b=$("hrf").value;$("hrn").textContent=a&&b?`Ese día cuentan ${fmt(hrsOf(a,b))} h en vez de las del turno.`:"Pon entrada y salida si ese día haces un horario distinto: cuentan esas horas."}
+$("hri").addEventListener("input",hrNote);$("hrf").addEventListener("input",hrNote);
+function applyCust(){let el=document.getElementById("custcss");if(!el){el=document.createElement("style");el.id="custcss";document.head.appendChild(el)}
+el.textContent=CUST().map(x=>{const col=/^#[0-9a-f]{6}$/i.test(x.col||"")?x.col:"#0e9f6e";const r=parseInt(col.slice(1,3),16),g=parseInt(col.slice(3,5),16),b=parseInt(col.slice(5,7),16),ink=(r*299+g*587+b*114)/1000>150?"#111":"#fff";return`.c-${x.id}{background:${col}!important;color:${ink}!important;border-color:transparent!important}`}).join("\n")}
+function renderCust(){$("cust").innerHTML=CUST().map((x,i)=>`<div class="cu" data-i="${i}" style="border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px"><div class="row" style="margin:0;gap:6px;align-items:end"><div style="flex:2"><label>Nombre</label><input data-f="name" maxlength="24" value="${esc(x.name||"")}" placeholder="Corre turnos"></div><div style="flex:1"><label>Letra</label><input data-f="ab" maxlength="3" value="${esc(x.ab||"")}" placeholder="R"></div><div style="flex:0 0 52px"><label>Color</label><input data-f="col" type="color" value="${esc(x.col||"#0e9f6e")}" style="padding:0;height:40px"></div></div>
+<div class="row" style="margin:6px 0 0;gap:6px;align-items:end"><div style="flex:1"><label>Entrada</label><input data-f="ini" type="time" value="${esc(x.ini||"")}"></div><div style="flex:1"><label>Salida</label><input data-f="fin" type="time" value="${esc(x.fin||"")}"></div><div style="flex:0 0 auto;text-align:center"><b class="c-${x.id}" style="display:inline-block;min-width:34px;padding:6px;border-radius:8px">${lab(x.id)}</b><div class="note" style="margin:2px 0 0">${fmt(hrsOf(x.ini,x.fin))} h</div></div><button class="nb" data-del="${i}" aria-label="Borrar" style="flex:0 0 auto">×</button></div></div>`).join("")||`<p class="note">Aún no tienes turnos específicos.</p>`}
+$("custa").addEventListener("click",()=>{S.cust=CUST().slice();S.cust.push({id:"C"+Date.now().toString(36),name:"",ab:"",ini:"09:00",fin:"17:00",col:"#0e9f6e"});applyCust();renderCust();save();const ins=$("cust").querySelectorAll('input[data-f="name"]');ins[ins.length-1].focus()});
+$("cust").addEventListener("change",e=>{const box=e.target.closest(".cu");if(!box)return;const f=e.target.dataset.f;if(!f)return;const x=CUST()[+box.dataset.i];if(!x)return;x[f]=e.target.value.trim();if(f==="ab")x.ab=x.ab.toUpperCase();applyCust();renderCust();render();save()});
+$("cust").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S.cust=CUST().filter((_,i)=>i!==+b.dataset.del);applyCust();renderCust();render();save()});
+applyCust();renderCust();
 applyPal();renderPals();renderSet();renderNames();render();
 }
 </script>
