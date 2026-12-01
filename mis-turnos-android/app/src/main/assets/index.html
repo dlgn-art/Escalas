@@ -284,7 +284,7 @@ const DOW=["L","M","X","J","V","S","D"];
 const DAY=86400000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const DEF={v:4,ts:0,n:11,data:{},hours:{M:7,T:7,N:10},vacDef:30,jor:"",antig:0,thr:3.5};
+const DEF={apMax:6,v:4,ts:0,n:11,data:{},hours:{M:7,T:7,N:10},vacDef:30,jor:"",antig:0,thr:3.5};
 let S;
 function norm(x){
 if(!x||typeof x!=="object")x={};
@@ -360,9 +360,10 @@ const X=extras();const vPlan=d.vacY[y]!=null?+d.vacY[y]:(+S.vacDef||0)+X.vac;
 const avg=r.rot/r.days,vPend=Math.max(0,vPlan-r.vn),vPendH=vPend*avg;
 const after=r.h+r.apH-J-vPendH;const thr=+S.thr>0?+S.thr:3.5;let apH=0,owe=0,left;
 if(after>=0){apH=Math.floor(after/7);left=after-apH*7;if(left>=thr){apH++;left-=7}}
+const apMax=+S.apMax>0?+S.apMax:6;let exc=0,excH=0;if(apH>apMax){exc=apH-apMax;excH=after-apMax*7;apH=apMax}
 else{const debt=-after;owe=Math.floor(debt/7);let rem=debt-owe*7;if(rem>=thr){owe++;rem-=7}left=-rem}
 const net=apH+X.ld-owe,apTot=Math.max(0,net),oweNet=Math.max(0,-net);
-return{r,J,vPlan,avg,vPend,vPendH,after,apH,owe,apTot,oweNet,thr,X,left,apRest:apTot-r.ap}}
+return{exc,excH,apMax,r,J,vPlan,avg,vPend,vPendH,after,apH,owe,apTot,oweNet,thr,X,left,apRest:apTot-r.ap}}
 function render(){
 try{sessionStorage.setItem("turnos-mes",cy+"-"+cm)}catch(e){}
 $("mt").textContent=MES[cm]+" "+cy;
@@ -389,7 +390,7 @@ if(fl.length)$("notes").innerHTML+=`<p class="note" style="margin-top:12px">🎉
 function renderLive(){
 const L=$("live");if(!mode){L.classList.remove("on");return}
 const c=calc(cy);L.classList.add("on");
-L.innerHTML=`${mode==="V"?"Probando vacaciones":mode==="B"?"Poniendo bajas":"Poniendo AP"} en ${cy}: toca días para poner o quitar.<br><b>${c.r.vn}</b>/${c.vPlan} días de vacaciones (tapan ${fmt(c.r.vH)} h) · ${c.oweNet?`debes <b>${c.oweNet}</b> turno${c.oweNet>1?"s":""}`:`<b>${c.apTot} AP</b> por cómputo`} · saldo suelto <b>${sg(c.left)} h</b>${c.r.bn?` · ${c.r.bn} días de baja`:""}`;
+L.innerHTML=`${mode==="V"?"Probando vacaciones":mode==="B"?"Poniendo bajas":"Poniendo AP"} en ${cy}: toca días para poner o quitar.<br><b>${c.r.vn}</b>/${c.vPlan} días de vacaciones (tapan ${fmt(c.r.vH)} h) · ${c.oweNet?`debes <b>${c.oweNet}</b> turno${c.oweNet>1?"s":""}`:`<b>${c.apTot} AP</b> por cómputo`}${c.exc?` · <b>${fmt(c.excH)} h</b> de exceso de jornada`:""} · saldo suelto <b>${sg(c.left)} h</b>${c.r.bn?` · ${c.r.bn} días de baja`:""}`;
 }
 function renderBal(){
 const y=cy,c=calc(y),r=c.r;
@@ -399,10 +400,11 @@ $("bal").innerHTML=`<div class="vin"><label for="vacy">Vacaciones que coges en $
 <div class="box"><b>${fmt(c.J)}</b><span>jornada SERGAS con ${r.n} noches${parseFloat(S.jor)>0?" (manual)":""}</span></div>
 <div class="box"><b>−${fmt(r.vH+c.vPendH)}</b><span>horas que tapan ${c.vPlan} días de vacaciones (${r.vn} marcado${r.vn===1?"":"s"} en el calendario)</span></div>
 <div class="box hi"><b>${c.oweNet?`Debes ${c.oweNet}`:c.apTot+" AP"}</b><span>${c.oweNet?`turno${c.oweNet>1?"s":""} (${fmt(c.after)} h)`:`te tocan: ${c.apH} por cómputo (${sg(c.after)} h)${c.X.ld?` + ${c.X.ld} por ${c.X.tr} trienios`:""}`}${c.owe&&!c.oweNet?` − ${c.owe} que debes`:""}</span></div>
+${c.exc?`<div class="box" style="grid-column:1/-1;border:2px solid #d6293e"><b>${fmt(c.excH)} h</b><span>exceso de jornada: pasas del máximo de ${c.apMax} AP por cómputo (${c.exc} turno${c.exc>1?"s":""} de más)</span></div>`:""}
 <div class="box"><b>${r.ap} / ${c.apTot}</b><span>AP ya puestos (noche = 2)</span><div class="meter"><i style="width:${c.apTot?Math.min(100,r.ap/c.apTot*100):0}%"></i></div></div>
 <div class="box"><b>${sg(c.left)} h</b><span>saldo suelto: menos de ${fmt(c.thr)} h, no cuenta como turno</span></div>
 </div>
-<p class="verdict">${c.oweNet?`Con ${c.vPlan} días de vacaciones te faltan <b>${fmt(-c.after)} h</b>: debes <b>${c.oweNet} turno${c.oweNet>1?"s":""}</b> y no te toca ningún AP.`:`Con ${c.vPlan} días de vacaciones te tocan <b>${c.apTot} AP</b>${c.apRest>0?` (te quedan <b>${c.apRest}</b> por poner)`:c.apRest<0?` (has puesto <b>${-c.apRest}</b> de más)`:" y ya los has puesto todos"}.`} El saldo suelto de <b>${sg(c.left)} h</b> no cuenta como turno.</p>
+<p class="verdict">${c.oweNet?`Con ${c.vPlan} días de vacaciones te faltan <b>${fmt(-c.after)} h</b>: debes <b>${c.oweNet} turno${c.oweNet>1?"s":""}</b> y no te toca ningún AP.`:`Con ${c.vPlan} días de vacaciones te tocan <b>${c.apTot} AP</b>${c.apRest>0?` (te quedan <b>${c.apRest}</b> por poner)`:c.apRest<0?` (has puesto <b>${-c.apRest}</b> de más)`:" y ya los has puesto todos"}.`} ${c.exc?` Como el máximo son ${c.apMax} AP por cómputo, lo que pasa de ahí (<b>${fmt(c.excH)} h</b>) es <b>exceso de jornada</b>.`:` El saldo suelto de <b>${sg(c.left)} h</b> no cuenta como turno.`}</p>
 <p class="note">Regla del saldo: lo que sobra o falta se cuenta en turnos de 7 h. Un resto de ${fmt(c.thr)} h o más, a favor o en contra, cuenta como un turno entero; por debajo no cuenta. Puedes cambiar ese límite en Ajustes.</p>
 <p class="note">${c.vPend?`Los ${c.vPend} días de vacaciones que aún no has marcado se estiman en ${fmt(c.avg)} h por día (media de tu cuadrante). Al marcarlos en el calendario se usan las horas exactas de los turnos que tapan: coger vacaciones sobre noches o semanas cargadas te deja más AP.`:`Todas las vacaciones están marcadas en el calendario: el cálculo usa las horas exactas.`}${r.bn||r.pn?` Tienes ${r.bn} días de baja y ${r.pn} de permiso retribuido: cuentan como trabajados, con las horas del turno que tapan.`:""}${r.ss?` ${r.ss} días sin sueldo: no cuentan horas y la jornada baja en proporción (${fmt(c.J)} h).`:""}${r.db?` Llevas ${r.db} doblaje${r.db>1?"s":""} (+${fmt(r.dbH)} h), ya sumados.`:""}</p>
 <p class="note">Estatuto Marco (Ley 55/2003): vacaciones de al menos 30 días naturales al año (art. 53), o la parte proporcional si no trabajas el año entero, y solo se pagan en dinero si dejas el puesto. Son 30 días naturales, no 31: la jornada del SERGAS se calcula sobre 329 días (365 − 30 de vacaciones − 6 de libre disposición). Si coges un mes entero de 31 días, ese día de más sale de tus AP o de tus horas. Los permisos y días de libre disposición los fija el SERGAS (art. 61): 6 días al año, ya incluidos en la jornada y por tanto en el cómputo, más 2 al cumplir el 6.º trienio y 1 más por trienio desde el 8.º. Por antigüedad hay 1 día extra de vacaciones a los 15 años, 2 a los 20, 3 a los 25 y 4 a los 30.${c.X.vac||c.X.ld?` Con ${S.antig} años te suman ${c.X.vac} día${c.X.vac===1?"":"s"} de vacaciones y ${c.X.ld} AP.`:` Pon tus años de servicio en Ajustes para sumarlos.`}</p>
@@ -480,7 +482,7 @@ const td=e.target.closest("td[data-d]");if(td){selDay=+td.dataset.d;renderCart()
 const who=e.target.closest("tbody th.who");if(!who)return;selNum=+who.closest("tr").dataset.n;renderCart();$("nump").scrollIntoView({behavior:"smooth",block:"nearest"})});
 $("cprev").addEventListener("click",()=>{cm--;if(cm<0){cm=11;cy--}selDay=null;render()});
 $("cnext").addEventListener("click",()=>{cm++;if(cm>11){cm=0;cy++}selDay=null;render()});
-const SETS=[["h-M","Horas mañana (M)","hours.M"],["h-T","Horas tarde (T)","hours.T"],["h-N","Horas noche (N)","hours.N"],["vacDef","Vacaciones base (días naturales)","vacDef"],["antig","Años de servicio (para días extra)","antig"],["thr","Resto que cuenta como turno (h)","thr"],["jor","Jornada anual manual (vacío = tabla)","jor"]];
+const SETS=[["h-M","Horas mañana (M)","hours.M"],["h-T","Horas tarde (T)","hours.T"],["h-N","Horas noche (N)","hours.N"],["vacDef","Vacaciones base (días naturales)","vacDef"],["antig","Años de servicio (para días extra)","antig"],["thr","Resto que cuenta como turno (h)","thr"],["jor","Jornada anual manual (vacío = tabla)","jor"],["apMax","Máximo de AP por cómputo","apMax"]];
 const getP=p=>p.split(".").reduce((o,k)=>o[k],S);
 const setP=(p,v)=>{const a=p.split(".");let o=S;while(a.length>1)o=o[a.shift()];o[a[0]]=v};
 function renderSet(){
@@ -561,7 +563,7 @@ $("bkr").addEventListener("click",()=>{try{const x=JSON.parse($("bk").value);if(
 {const ns=$("num");for(let i=1;i<=35;i++){const o=document.createElement("option");o.value=i;o.textContent="Nº "+i+(i===11?" (yo)":"");if(i===S.n)o.selected=true;ns.appendChild(o)}
 ns.addEventListener("change",()=>{S.n=+ns.value;render();save()})}
 function renderYV(){const y=cy,T=stats(y,0,11),D2=["L","M","X","J","V","S","D"];let h=`<div class="yvh">Turnos ${y} · ${esc(nm(S.n))}${(S.names||{})[S.n]?" (Nº "+S.n+")":""}</div><div class="yvs">${fmt(T.h)} h · ${T.mt} M/T · ${T.n} noches${T.vn?" · "+T.vn+" vac.":""}${T.ap?" · "+T.ap+" AP":""}${T.db?" · "+T.db+" doblajes":""}${T.exH?" · "+(T.exH>0?"+":"")+fmt(T.exH)+" h extra":""}</div>`;
-if(S.yvk!==false){const c=calc(y);h+=`<div class="yvk"><div><b>${fmt(T.h)}</b><span>horas que haces</span></div><div><b>${fmt(c.J)}</b><span>horas que deberías hacer (jornada)</span></div><div><b>${sg(c.after)}</b><span>cómputo${c.vPend?` (con ${c.vPlan} días de vac.)`:""}</span></div><div class="hi"><b>${c.oweNet?"Debes "+c.oweNet:c.apTot+" AP"}</b><span>${c.oweNet?"turno"+(c.oweNet>1?"s":""):"te tocan · "+T.ap+" puestos"}</span></div></div>`}
+if(S.yvk!==false){const c=calc(y);h+=`<div class="yvk"><div><b>${fmt(T.h)}</b><span>horas que haces</span></div><div><b>${fmt(c.J)}</b><span>horas que deberías hacer (jornada)</span></div><div><b>${sg(c.after)}</b><span>cómputo${c.vPend?` (con ${c.vPlan} días de vac.)`:""}</span></div><div class="hi"><b>${c.oweNet?"Debes "+c.oweNet:c.apTot+" AP"}</b><span>${c.oweNet?"turno"+(c.oweNet>1?"s":""):"te tocan · "+T.ap+" puestos"}${c.exc?" · exceso "+fmt(c.excH)+" h":""}</span></div></div>`}
 h+=`<div class="yvg">`;
 for(let m=0;m<12;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),f=dow(utc(y,m,1));h+=`<div class="ym"><h4>${MES[m][0].toUpperCase()+MES[m].slice(1)}</h4><div class="ymg">${D2.map(x=>`<i>${x}</i>`).join("")}${"<i></i>".repeat(f)}`;
 for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t),g=!l?myG(t):"",x=dbl(t).length||exAt(t);
@@ -634,8 +636,9 @@ for(let m=0;m<12;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(le
 const v=id=>Math.max(0,Math.floor(+$(id).value||0)),kM=v("kM"),kT=v("kT"),kN=v("kN");
 const tap=kM*sh("M")+kT*sh("T")+kN*sh("N"),nn=Math.max(0,n-kN),J=jornada(nn)*(ss?(329-ss)/329:1),after=H-tap-J,thr=+S.thr>0?+S.thr:3.5;
 let apH=0,owe=0;if(after>=0){apH=Math.floor(after/7);if(after-apH*7>=thr)apH++}else{const debt=-after;owe=Math.floor(debt/7);if(debt-owe*7>=thr)owe++}
+const apMax=+S.apMax>0?+S.apMax:6;let exc=0,excH=0;if(apH>apMax){exc=apH-apMax;excH=after-apMax*7;apH=apMax}
 const net=apH+X.ld-owe;
-$("kres").innerHTML=`<div class="bal"><div class="box"><b>−${fmt(tap)}</b><span>horas que tapan (${kM} M, ${kT} T, ${kN} N)</span></div><div class="box"><b>${fmt(J)}</b><span>jornada con ${nn} noches trabajadas</span></div><div class="box"><b>${sg(after)}</b><span>cómputo: ${fmt(H-tap)} h hechas − ${fmt(J)} h</span></div><div class="box hi"><b>${net>=0?net+" AP":"Debes "+(-net)}</b><span>${net>=0?`${apH} por cómputo${X.ld?` + ${X.ld} por trienios`:""}${owe?` − ${owe}`:""}`:"turno"+(-net>1?"s":"")}</span></div></div>
+$("kres").innerHTML=`<div class="bal"><div class="box"><b>−${fmt(tap)}</b><span>horas que tapan (${kM} M, ${kT} T, ${kN} N)</span></div><div class="box"><b>${fmt(J)}</b><span>jornada con ${nn} noches trabajadas</span></div><div class="box"><b>${sg(after)}</b><span>cómputo: ${fmt(H-tap)} h hechas − ${fmt(J)} h</span></div><div class="box hi"><b>${net>=0?net+" AP":"Debes "+(-net)}</b><span>${net>=0?`${apH} por cómputo${X.ld?` + ${X.ld} por trienios`:""}${owe?` − ${owe}`:""}`:"turno"+(-net>1?"s":"")}</span></div>${exc?`<div class="box" style="grid-column:1/-1;border:2px solid #d6293e"><b>${fmt(excH)} h</b><span>exceso de jornada (pasas del máximo de ${apMax} AP)</span></div>`:""}</div>
 <p class="note">Cada mañana o tarde de vacaciones te resta ${fmt(sh("M"))} h del cómputo. Cada noche te resta ${fmt(sh("N")+3)} h: las ${fmt(sh("N"))} h de la noche y 3 h más de jornada, porque esa noche ya no la trabajas (jornada = 1.529 − 3 × noches). Por eso coger noches de vacaciones te deja menos AP.</p>`}
 $("kres").closest("section").addEventListener("input",e=>{if(["kM","kT","kN"].includes(e.target.id))renderCalc()});
 $("kfill").addEventListener("click",()=>{const y=cy,c={M:0,T:0,N:0};for(const k in P().lay){if(P().lay[k]!=="V"||!k.startsWith(y+"-"))continue;const x=shift(parse(k));if(c[x]!=null)c[x]++}$("kM").value=c.M;$("kT").value=c.T;$("kN").value=c.N;renderCalc()});
