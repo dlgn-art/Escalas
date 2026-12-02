@@ -176,7 +176,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <main>
 <section class="tab" data-tab="turnos">
 <div class="top"><button class="nb" id="prev" aria-label="Mes anterior">‹</button><h1 id="mt">Mis turnos</h1><button class="nb" id="next" aria-label="Mes siguiente">›</button></div>
-<div class="who"><label for="num">Número en la lista</label><select id="num"></select></div>
+<div class="who"><label for="num">Número en la lista</label><select id="num"></select><button class="nb" id="setme" hidden style="width:auto;padding:0 10px;font-size:13px">⭐ Es mi número</button></div>
 <div class="kpi" id="kpi"></div>
 <div class="mode" id="mode" role="group" aria-label="Al tocar un día">
 <button data-m="" class="on">Editar día</button><button data-m="V">Probar vacaciones</button><button data-m="B">Poner baja</button><button data-m="AP">Poner AP</button><button data-m="P" id="mpst" hidden>📥 Pegar turno</button>
@@ -299,6 +299,9 @@ x.n=Math.min(35,Math.max(1,+x.n||11));return x}
 try{S=JSON.parse($("estado").textContent)}catch(e){S={}}
 try{const l=JSON.parse(localStorage.getItem("turnos-diego")||"null");if(l&&l.ts>(S.ts||0))S=l}catch(e){}
 S=norm(S);
+if(!(S.me>=1&&S.me<=35)){delete S.me;if(S.ts)S.me=S.n}
+if(S.me)S.n=S.me;
+function numUI(){const ns=$("num");[...ns.options].forEach(o=>{const i=+o.value;o.textContent="Nº "+i+(i===S.me?" (yo)":"")});ns.value=S.n;$("setme").hidden=S.n===S.me}
 const P=()=>{const d=S.data[S.n]||(S.data[S.n]={});d.ov=d.ov||{};d.notes=d.notes||{};d.vacY=d.vacY||{};d.dbl=d.dbl||{};d.gp=d.gp||{};d.ex=d.ex||{};d.pt=d.pt||{};d.hr=d.hr||{};
 if(!d.lay){d.lay={};for(const k in d.ov){const c=d.ov[k];if(["V","B","AP","O","E"].includes(c)){d.lay[k]=c==="E"?"AP":c;delete d.ov[k]}}}return d};
 const key=t=>new Date(t).toISOString().slice(0,10);
@@ -572,9 +575,10 @@ armed="";const d=P();for(const k of Object.keys(d.lay))if(k.startsWith(cy+"-")&&
 $("bkc").addEventListener("click",async()=>{const t=JSON.stringify(S);$("bk").value=t;$("bk").select();
 try{await navigator.clipboard.writeText(t);$("bkm").textContent="Copiado. Guárdalo donde quieras."}catch(e){try{document.execCommand("copy");$("bkm").textContent="Copiado. Guárdalo donde quieras."}catch(e2){$("bkm").textContent="Selecciona el texto y cópialo a mano."}}});
 $("bkr").addEventListener("click",()=>{try{const x=JSON.parse($("bk").value);if(x&&typeof x==="object"&&x.names&&typeof x.names==="object"&&!x.data&&!x.ov){S.names=S.names||{};let k=0;for(const n in x.names){const i=+n;if(i>=1&&i<=35&&typeof x.names[n]==="string"){const v=x.names[n].trim().slice(0,30);if(v){S.names[i]=v;k++}}}render();renderNames();save();$("bkm").textContent=`Nombres puestos: ${k}. El resto de tus datos no se ha tocado.`;return}
-if(!x||typeof x!=="object"||!x.data&&!x.ov)throw 0;S=norm(x);applyPal();renderPals();render();renderSet();renderNames();$("num").value=S.n;save();$("bkm").textContent="Datos restaurados."}catch(e){$("bkm").textContent="Ese texto no es una copia válida."}});
-{const ns=$("num");for(let i=1;i<=35;i++){const o=document.createElement("option");o.value=i;o.textContent="Nº "+i+(i===11?" (yo)":"");if(i===S.n)o.selected=true;ns.appendChild(o)}
-ns.addEventListener("change",()=>{S.n=+ns.value;render();save()})}
+if(!x||typeof x!=="object"||!x.data&&!x.ov)throw 0;S=norm(x);applyPal();renderPals();render();renderSet();renderNames();if(S.me)S.n=S.me;numUI();render();save();$("bkm").textContent="Datos restaurados."}catch(e){$("bkm").textContent="Ese texto no es una copia válida."}});
+{const ns=$("num");for(let i=1;i<=35;i++){const o=document.createElement("option");o.value=i;ns.appendChild(o)}
+ns.addEventListener("change",()=>{S.n=+ns.value;if(!S.me)S.me=S.n;numUI();render();save()});
+$("setme").addEventListener("click",()=>{S.me=S.n;numUI();save()});numUI()}
 function renderYV(){const y=cy,T=stats(y,0,11),D2=["L","M","X","J","V","S","D"];let h=`<div class="yvh">Turnos ${y} · ${esc(nm(S.n))}${(S.names||{})[S.n]?" (Nº "+S.n+")":""}</div><div class="yvs">${fmt(T.h)} h · ${T.mt} M/T · ${T.n} noches${T.vn?" · "+T.vn+" vac.":""}${T.ap?" · "+T.ap+" AP":""}${T.db?" · "+T.db+" doblajes":""}${T.exH?" · "+(T.exH>0?"+":"")+fmt(T.exH)+" h extra":""}</div>`;
 if(S.yvk!==false){const c=calc(y);h+=`<div class="yvk"><div><b>${fmt(T.h)}</b><span>horas que haces</span></div><div><b>${fmt(c.J)}</b><span>horas que deberías hacer (jornada)</span></div><div><b>${sg(c.after)}</b><span>cómputo${c.vPend?` (con ${c.vPlan} días de vac.)`:""}</span></div><div class="hi"><b>${c.oweNet?"Debes "+c.oweNet:c.apTot+" AP"}</b><span>${c.oweNet?"turno"+(c.oweNet>1?"s":""):"sin deber (de "+c.apMax+(c.X.ld?"+"+c.X.ld:"")+" por ley)"}${c.apH<c.apMax&&!c.oweNet?" · con los "+c.apMax+": −"+fmt(c.oweLaw)+" h":""}${c.exc?" · exceso "+fmt(c.excH)+" h":""}</span></div></div>`}
 h+=`<div class="yvg">`;
