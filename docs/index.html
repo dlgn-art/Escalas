@@ -216,7 +216,6 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <section class="tab" data-tab="computo" hidden>
 <h2 class="yr" style="margin-top:8px">Cómputo del año <select id="ysel" style="width:auto" aria-label="Año"></select></h2>
 <div id="bal"></div>
-<div id="bim"></div>
 <h2>Calculadora de vacaciones</h2>
 <p class="note" style="margin-top:0">Pon cuántas mañanas, tardes y noches tuyas caen dentro de las vacaciones que quieres coger y te digo los AP que tendrías. Usa el resto de tu año tal como está (cambios, doblajes, bajas…), sin las vacaciones marcadas.</p>
 <div class="bal" style="grid-template-columns:repeat(3,1fr)"><div class="box"><label for="kM">Mañanas</label><input id="kM" type="number" min="0" max="60" inputmode="numeric" value="0"></div><div class="box"><label for="kT">Tardes</label><input id="kT" type="number" min="0" max="60" inputmode="numeric" value="0"></div><div class="box"><label for="kN">Noches</label><input id="kN" type="number" min="0" max="60" inputmode="numeric" value="0"></div></div>
@@ -397,7 +396,7 @@ const dd=dbl(t);const gc=g?"gr"+g:"";if(dd.length&&!l){cls[1]="split"}else if(gc
 h+=`<button class="${cls.join(" ")}" data-k="${k}" aria-label="${d.getUTCDate()} ${MES[d.getUTCMonth()]}: ${c}${g}${l?", "+LLAB[l]:""}${P().notes[k]?", con nota":""}"><span class="n">${d.getUTCDate()}</span>${P().hr[k]?`<span class="hrs">${esc(P().hr[k].ini)}–${esc(P().hr[k].fin)}</span>`:""}${exAt(t)?`<span class="xh">${exAt(t)>0?"+":""}${fmt(exAt(t))}h</span>`:""}${dd.length&&!l?`<span class="hf top c-${c==="-"?"D":c} ${gc}"><span class="s">${lab(c)}</span></span><span class="hf bot c-${dd[0]}"><span class="s">+${dd.join("")}</span></span>`:`<span class="s">${lab(c)}</span>${g?`<span class="g">${g}</span>`:""}`}${l?`<span class="ly ly-${l}">${LLAB[l]}</span>`:""}${dd.length&&l?`<span class="db">+${dd.join("")}</span>`:""}</button>`}
 h+=`<div class="wk"><b>${fmt(wh)}</b>sem ${w}</div>`}
 $("cal").innerHTML=h;
-renderNotes();renderLive();renderBal();renderYear();renderChg();renderCart();renderPerm();renderLoc();renderCalc();renderBim();
+renderNotes();renderLive();renderBal();renderYear();renderChg();renderCart();renderPerm();renderLoc();renderCalc();
 }
 function renderNotes(){
 const ks=Object.keys(P().notes).filter(k=>{const d=new Date(parse(k));return d.getUTCFullYear()===cy&&d.getUTCMonth()===cm}).sort();
