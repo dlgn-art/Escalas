@@ -242,7 +242,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <p class="note">Bajas y permisos: la baja por enfermedad común (IT), el accidente laboral o enfermedad profesional, el permiso por nacimiento (maternidad o paternidad) y los permisos retribuidos (matrimonio, fallecimiento, exámenes, formación, lactancia…) cuentan como tiempo trabajado: suman las horas del turno que tapan. Los días sin sueldo (licencia no retribuida) no suman horas, pero la jornada baja en proporción (jornada × (329 − días) ÷ 329). Las vacaciones y los AP no suman horas porque ya están descontados de la jornada.</p>
 <p class="note">Fuentes: <a href="https://sanidad.ccoo.es/70832b1b6cd74e3a435f349112978476000058.pdf">tabla de noches SERGAS (CCOO)</a> · <a href="https://www.cig-saude.gal/permisos-e-licenzas.html">permisos y licencias (CIG Saúde)</a> · <a href="https://www.cig-saude.gal/nova/c%C3%B3mputo-de-xornada.html">cómputo de jornada (CIG Saúde)</a></p>
 
-<div class="xu" style="margin:12px 0;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:12px"><b>Usuario extra (X)</b><p class="note" style="margin:4px 0 8px">Una persona más fuera de la lista de 35. Cámbiale el nombre y elige qué rotación sigue, o déjala sin rotación y pon sus turnos a mano (elige «X» en Número en la lista).</p><label for="xname">Nombre</label> <input id="xname" maxlength="30" placeholder="X"> <label for="xrot">Turnos</label> <select id="xrot"></select></div>
+<div class="xu" style="margin:12px 0;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:12px"><b>Usuario extra (X)</b><p class="note" style="margin:4px 0 8px">Una persona más fuera de la lista de 35. No tiene turnos: todos sus días salen libres. Cámbiale el nombre aquí y, si quieres, ponle turnos a mano eligiendo «X» arriba del todo en Número en la lista.</p><label for="xname">Nombre</label> <input id="xname" maxlength="30" placeholder="X"></div>
 <details class="nm"><summary>Nombres de los compañeros (opcional)</summary><p class="note">Escribe el nombre de cada número de la lista. Se guardan solo en este móvil y salen en la cartelera y en «Con quién te toca».</p><div class="names" id="names"></div></details>
 <h2>Copia de seguridad</h2>
 <p class="note">Antes de actualizar o reinstalar la app, copia tus datos y guárdalos (por ejemplo en una nota o en WhatsApp contigo mismo). Después pégalos aquí y pulsa Restaurar.</p>
@@ -318,7 +318,7 @@ const grp=t=>cell(t).slice(1);
 const shift=t=>P().ov[key(t)]||base(t);
 const layer=t=>P().lay[key(t)]||"";
 const dbl=t=>P().dbl[key(t)]||[];
-function rwN(n,t){if(n===XN){const r=+S.xr;if(!(r>=1&&r<=35))return -1;n=r}const w=Math.floor((t-REF)/DAY/7);return(((n+10+w)%35)+35)%35}
+function rwN(n,t){if(n===XN)return -1;const w=Math.floor((t-REF)/DAY/7);return(((n+10+w)%35)+35)%35}
 function cellN(n,t){const r=rwN(n,t);return r<0?"L":ROT[r][dow(t)]}
 const DN=n=>S.data[n]||{};
 const shiftN=(n,t)=>(DN(n).ov&&DN(n).ov[key(t)])||cellN(n,t)[0];
@@ -481,7 +481,7 @@ let h="<thead><tr><th class='who'>Nº</th>";
 for(let d=1;d<=days;d++){const t=utc(cy,cm,d);h+=`<th data-d="${d}" class="${d===selDay?"sel":""}" style="${fest(t)||dow(t)>4?"color:#d6293e":""}">${d}<br>${DOW[dow(t)]}</th>`}
 h+="</tr></thead><tbody>";
 const cnt={M:Array(days+1).fill(0),T:Array(days+1).fill(0),N:Array(days+1).fill(0)};
-for(let n=1;n<=36;n++){h+=`<tr data-n="${n}" class="${n===S.n?"me":""}"><th class="who" title="${esc(nm(n))}">${n===XN?esc(nm(n)):n+(S.names&&S.names[n]?" "+esc(S.names[n]):"")}</th>`;
+for(const n of [36,...Array.from({length:35},(_,j)=>j+1)]){h+=`<tr data-n="${n}" class="${n===S.n?"me":""}"><th class="who" title="${esc(nm(n))}">${n===XN?esc(nm(n)):n+(S.names&&S.names[n]?" "+esc(S.names[n]):"")}</th>`;
 for(let d=1;d<=days;d++){const t=utc(cy,cm,d),c=shiftN(n,t),l=layN(n,t),db=dblN(n,t);
 if(!l&&cnt[c])cnt[c][d]++;for(const x of db)cnt[x][d]++;
 const show=l?LLAB[l][0]:lab(c);const ce2=ceN(n,t);const cls="c-"+(c==="-"?"D":c)+("MTN".includes(c)&&ce2[0]===c&&ce2.length>1?" gr"+ce2.slice(1):"")+(l?" lyb-"+l:"");
@@ -492,9 +492,8 @@ $("cart").innerHTML=h;
 renderNum();renderQuien();
 }
 function renderNames(){S.names=S.names||{};$("names").innerHTML=Array.from({length:35},(_,i)=>i+1).map(n=>`<div><label for="nm-${n}">Nº ${n}${n===S.n?" (tú)":""}</label><input id="nm-${n}" data-n="${n}" maxlength="30" value="${esc(S.names[n]||"")}"></div>`).join("");xUI()}
-function xUI(){$("xname").value=(S.names||{})[XN]||"";const r=$("xrot");if(!r.options.length){r.add(new Option("Sin rotación (turnos a mano)","0"));for(let i=1;i<=35;i++)r.add(new Option("Igual que el Nº "+i,String(i)))}r.value=String(+S.xr||0)}
+function xUI(){$("xname").value=(S.names||{})[XN]||""}
 $("xname").addEventListener("change",e=>{S.names=S.names||{};const v=e.target.value.trim();if(v)S.names[XN]=v;else delete S.names[XN];numUI();render();save()});
-$("xrot").addEventListener("change",e=>{S.xr=+e.target.value||0;render();save()});
 $("names").addEventListener("change",e=>{const n=e.target.dataset.n;if(!n)return;S.names=S.names||{};const v=e.target.value.trim();if(v)S.names[n]=v;else delete S.names[n];render();save()});
 $("cart").addEventListener("click",e=>{const th=e.target.closest("th[data-d]");if(th){selDay=+th.dataset.d;renderCart();return}
 const td=e.target.closest("td[data-d]");if(td){selDay=+td.dataset.d;renderCart();return}
@@ -581,7 +580,7 @@ $("bkc").addEventListener("click",async()=>{const t=JSON.stringify(S);$("bk").va
 try{await navigator.clipboard.writeText(t);$("bkm").textContent="Copiado. Guárdalo donde quieras."}catch(e){try{document.execCommand("copy");$("bkm").textContent="Copiado. Guárdalo donde quieras."}catch(e2){$("bkm").textContent="Selecciona el texto y cópialo a mano."}}});
 $("bkr").addEventListener("click",()=>{try{const x=JSON.parse($("bk").value);if(x&&typeof x==="object"&&x.names&&typeof x.names==="object"&&!x.data&&!x.ov){S.names=S.names||{};let k=0;for(const n in x.names){const i=+n;if(i>=1&&i<=36&&typeof x.names[n]==="string"){const v=x.names[n].trim().slice(0,30);if(v){S.names[i]=v;k++}}}render();renderNames();save();$("bkm").textContent=`Nombres puestos: ${k}. El resto de tus datos no se ha tocado.`;return}
 if(!x||typeof x!=="object"||!x.data&&!x.ov)throw 0;S=norm(x);applyPal();renderPals();render();renderSet();renderNames();if(S.me)S.n=S.me;numUI();render();save();$("bkm").textContent="Datos restaurados."}catch(e){$("bkm").textContent="Ese texto no es una copia válida."}});
-{const ns=$("num");for(let i=1;i<=36;i++){const o=document.createElement("option");o.value=i;ns.appendChild(o)}
+{const ns=$("num");for(const i of [36,...Array.from({length:35},(_,j)=>j+1)]){const o=document.createElement("option");o.value=i;ns.appendChild(o)}
 ns.addEventListener("change",()=>{S.n=+ns.value;if(!S.me)S.me=S.n;numUI();render();save()});
 $("setme").addEventListener("click",()=>{S.me=S.n;numUI();save()});numUI()}
 function renderYV(){const y=cy,T=stats(y,0,11),D2=["L","M","X","J","V","S","D"];let h=`<div class="yvh">Turnos ${y} · ${esc(nm(S.n))}${(S.names||{})[S.n]&&S.n!==XN?" (Nº "+S.n+")":""}</div><div class="yvs">${fmt(T.h)} h · ${T.mt} M/T · ${T.n} noches${T.vn?" · "+T.vn+" vac.":""}${T.ap?" · "+T.ap+" AP":""}${T.db?" · "+T.db+" doblajes":""}${T.exH?" · "+(T.exH>0?"+":"")+fmt(T.exH)+" h extra":""}</div>`;
