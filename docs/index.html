@@ -100,8 +100,8 @@ details.nt{background:var(--card);border-radius:12px;padding:10px 12px;margin:6p
 textarea{font:inherit;font-size:16px;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;padding:8px 10px}
 .sub{font-size:13px;color:var(--mut);margin:12px 0 -6px;font-weight:600}
 .lnk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:8px 0;font-size:14px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
-.tabs button{height:48px;border:0;background:none;border-radius:12px;font-weight:700;font-size:12px;padding:0 2px;color:var(--mut);cursor:pointer}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+.tabs button{height:48px;border:0;background:none;border-radius:12px;font-weight:700;font-size:11px;padding:0 1px;color:var(--mut);cursor:pointer}
 .tabs button.on{background:var(--ink);color:var(--bg)}
 main{padding-bottom:96px}
 .live{bottom:76px}
@@ -233,6 +233,52 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div id="chg"></div>
 </section>
 
+<section class="tab" data-tab="permisos" hidden>
+<h2 style="margin-top:8px">Permisos y reducciones</h2>
+<p class="note" style="margin-top:0">Resumen del folleto sindical (CCOO) y de la ley de Galicia. Para marcar uno en tu calendario: abre el día, en «Encima del turno» elige PERM y luego el tipo. Los permisos retribuidos cuentan como trabajado en el cómputo. Ante dudas, manda lo que diga tu servicio de personal.</p>
+<details class="nt" open><summary>👪 Familia, fallecimiento, boda y mudanza</summary><ul class="chg">
+<li><b>Accidente o enfermedad grave, 1er grado</b> (padres, hijos, cónyuge, suegros): 5 días hábiles, en la misma o en otra localidad. Se cogen dentro de 10 días que incluyan el hecho.</li>
+<li><b>Accidente o enfermedad grave, 2º grado</b> (abuelos, nietos, hermanos, cuñados): 4 días hábiles, mismas condiciones.</li>
+<li><b>Accidente o enfermedad muy grave</b> del cónyuge, pareja o familiar de 1er grado: hasta 30 días naturales con sueldo por cada proceso, seguidos o separados.</li>
+<li><b>Fallecimiento, 1er grado</b>: 3 días hábiles (5 si es en otra localidad). <b>2º grado</b>: 2 días hábiles (4 si es en otra localidad). Se cogen en los días hábiles justo después.</li>
+<li><b>Matrimonio o pareja de hecho</b>: 15 días naturales seguidos, antes o después, incluyendo la fecha.</li>
+<li><b>Traslado de domicilio</b>: si vives solo, 1 día (2 si cambias de área sanitaria). Si sois 2 o más, 2 días (4 si cambias de área).</li>
+</ul></details>
+<details class="nt"><summary>👶 Nacimiento, adopción y lactancia</summary><ul class="chg">
+<li><b>Madre biológica</b>: 22 semanas.</li>
+<li><b>Otro progenitor</b>: 19 semanas; las 6 justo después del nacimiento son obligatorias.</li>
+<li><b>Hijo con discapacidad</b>: 1 semana más para cada progenitor. <b>Parto o adopción múltiple</b>: 1 semana más por cada hijo desde el segundo, para cada progenitor.</li>
+<li><b>Fallecimiento de la madre</b>: el otro progenitor puede usar todo el permiso o lo que quede.</li>
+<li><b>Prematuro u hospitalizado tras el parto</b>: el permiso se alarga tantos días como esté ingresado, hasta 13 semanas más. Además, hasta 2 h al día con sueldo íntegro mientras siga ingresado, compatible con reducir otras 2 h cobrando menos.</li>
+<li><b>Adopción, guarda o acogimiento</b>: 22 semanas, igual que el nacimiento, desde la resolución. Si es internacional puede empezar hasta 4 semanas antes, y hay hasta 3 meses más cobrando solo las retribuciones básicas si hay que viajar al país.</li>
+<li><b>Lactancia</b> (hasta los 12 meses): 1 h al día al principio o al final del turno, o media hora al principio y otra al final. Es tuyo y no se pasa al otro progenitor. También se puede acumular: unas 4 semanas seguidas (150 h) o en jornadas completas.</li>
+<li><b>Exámenes prenatales, preparación al parto y fecundación asistida</b>: el tiempo necesario, también para acompañar a tu pareja. Si hay que desplazarse para la fecundación asistida, 2 días hábiles.</li>
+<li><b>Permiso parental</b> (sin sueldo): hasta 8 semanas, seguidas o no, a tiempo completo o parcial, hasta que el menor cumpla 8 años. Se pide con 15 días de antelación. Márcalo como «Sin sueldo».</li>
+</ul></details>
+<details class="nt"><summary>⏱️ Reducciones de jornada</summary><ul class="chg">
+<li><b>Guarda legal</b>: reducción de 1/3 o 1/2 de la jornada, cobrando en proporción. Para cuidar a niños de hasta 12 años, a un mayor que necesite especial dedicación, a una persona con discapacidad sin trabajo retribuido, o al cónyuge o familiar hasta 2º grado que no pueda valerse por sí mismo.</li>
+<li><b>Con sueldo</b>: para cuidar a un hijo menor con cáncer u otra enfermedad grave con ingreso largo, o acogido, que necesite cuidado directo, continuo y permanente.</li>
+<li><b>Enfermedad muy grave de familiar de 1er grado</b> (cónyuge, pareja o acogido): reducción de hasta el 50 % durante 1 mes, que excepcionalmente puede alargarse hasta 2 meses según la gravedad.</li>
+<li><b>Hijo prematuro hospitalizado</b>: hasta 2 h al día más, cobrando en proporción.</li>
+<li><b>Tras radioterapia o quimioterapia</b>: al volver puedes pedir una adaptación progresiva de hasta el 25 % de la jornada durante 1 mes desde el alta, que cuenta como trabajado. Se pide con el informe y la gerencia contesta en 3 días hábiles. Puede alargarse 1 mes más si el médico lo justifica.</li>
+<li><b>Violencia de género</b>: reducción de jornada cobrando en proporción, o reordenar el horario (horario flexible u otras fórmulas). Las faltas que justifiquen los servicios sociales o de salud se consideran justificadas.</li>
+</ul></details>
+<details class="nt"><summary>📚 Exámenes y formación</summary><ul class="chg">
+<li><b>Exámenes de estudios sanitarios ligados a tu puesto</b>: los días del examen. Si es lejos, la dirección facilita el día anterior, con un máximo de 12 días al año contando el viaje.</li>
+<li><b>Otros estudios oficiales</b>: máximo 6 días al año. <b>Oposiciones y pruebas selectivas</b>: máximo 4 días al año.</li>
+<li><b>Cursos de formación</b> (personal de plantilla): hasta 28 h al año.</li>
+<li><b>Congresos</b>: hasta 21 h al año si presentas comunicación; si no, según las necesidades del servicio.</li>
+</ul></details>
+<details class="nt"><summary>🩺 Médico y deberes</summary><ul class="chg">
+<li><b>Consultas y revisiones médicas propias</b> en la sanidad pública que tengan que ser en tu horario: el tiempo indispensable.</li>
+<li><b>Acompañar a revisiones médicas</b> de tus hijos, de mayores a tu cargo, o del cónyuge o pareja si a raíz de una prueba tiene una discapacidad o baja: el tiempo necesario dentro de tu jornada.</li>
+<li><b>Deber inexcusable</b> público o personal, o de conciliación familiar: el tiempo indispensable.</li>
+</ul></details>
+<details class="nt"><summary>📝 Sin sueldo y otros</summary><ul class="chg">
+<li><b>Sin sueldo</b>: hasta 3 meses cada 2 años, pidiéndolo con 15 días de antelación.</li>
+<li><b>Cooperación o acción humanitaria</b>: hasta 6 meses, según las necesidades del servicio.</li>
+</ul></details>
+</section>
 <section class="tab" data-tab="ajustes" hidden>
 <h2 style="margin-top:8px">Ajustes</h2>
 <div class="sub" style="margin:0">Colores de los turnos</div>
@@ -259,7 +305,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div class="note" id="bkm"></div>
 </section>
 </main>
-<nav class="tabs" id="tabs" aria-label="Secciones"><button data-t="turnos" class="on">Turnos</button><button data-t="quien">Quién</button><button data-t="cartelera">Cartelera</button><button data-t="computo">Cómputo</button><button data-t="meses">Meses</button><button data-t="ajustes">Ajustes</button></nav>
+<nav class="tabs" id="tabs" aria-label="Secciones"><button data-t="turnos" class="on">Turnos</button><button data-t="quien">Quién</button><button data-t="cartelera">Cartelera</button><button data-t="computo">Cómputo</button><button data-t="meses">Meses</button><button data-t="permisos">Permisos</button><button data-t="ajustes">Ajustes</button></nav>
 
 <div class="yv" id="yv" hidden><label style="display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;margin:2px 0 6px"><input type="checkbox" id="yvkc" style="width:22px;height:22px"> Mostrar horas y cómputo</label><div class="yvi" id="yvi"></div><div class="row" style="max-width:760px;margin:10px auto 0"><button class="btn" id="yvx">Cerrar</button><button class="btn p" id="yvs">⬇ Descargar imagen</button></div><div id="yvimg" style="max-width:760px;margin:8px auto 0"></div></div>
 <div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
@@ -288,7 +334,7 @@ const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const ROT=`M1 T1 N1 - L M2 T2|N2 - L L T3 N3 -|L M6 T6 N6 - L L|T2 N2 - L L T1 N1|- L M5 T5 N5 - M5|L M4 T4 N4 - L L|N1 - L M3 M3 L L|M6 T6 N6 - L M4 T4|N4 - L L T2 N2 -|L M5 T5 N5 - L L|T1 N1 - L L T3 N3|- L L T4 N4 - M4|M5 L L M5 T5 N5 -|L L M1 M1 M1 L L|M4 T4 N4 - L M3 T3|N3 - L L T6 N6 -|L M2 T2 N2 - L L|T6 N6 - L M5 T5 N5|- L L T1 N1 - M1|L L M3 T3 N3 - M3|L L M6 M6 M6 L L|M2 T2 N2 - L M5 T5|N5 - L L T1 N1 -|L M3 T3 N3 - L L|T4 N4 - L L T2 N2|- L L T6 N6 - M6|L T5 N5 - L M1 T1|L L M2 M2 M2 L L|M3 T3 N3 - L M6 T6|N6 - L L T4 N4 -|L M1 T1 N1 - L L|T5 N5 - L L T4 N4|- L L T2 N2 - M2|T3 N3 - L L T6 N6|- L M4 M4 M4 L L`.split("|").map(r=>r.split(" "));
 const SHIFTS=[["M","Mañana"],["T","Tarde"],["N","Noche"],["L","Libre"],["-","Saliente"]];
 const LAYS=[["","Nada"],["V","Vacaciones"],["AP","Libre disp."],["B","Baja IT"],["AT","Accidente laboral"],["NA","Nacimiento"],["O","Permiso retribuido"],["SS","Sin sueldo"]];
-const PT=[["fam1","Enfermedad grave, hospitalización u operación de familiar de 1er grado","5 días"],["fam2","Enfermedad grave, hospitalización u operación de familiar de 2º grado","4 días"],["fal1","Fallecimiento del cónyuge o familiar de 1er grado","3 días hábiles (5 si es en otra localidad), seguidos y justo después"],["fal2","Fallecimiento de familiar de 2º grado","2 días hábiles (4 si es en otra localidad), seguidos y justo después"],["mgrave","Accidente o enfermedad muy grave de familiar de 1er grado","hasta 30 días naturales por cada proceso"],["mat","Matrimonio o pareja de hecho","15 días naturales seguidos (antes o después del hecho)"],["form","Cursos de formación","28 h al año",28],["cong","Congresos","21 h al año",21],["exam","Exámenes finales","el día del examen"],["tras","Traslado de domicilio","1 día (2 si sois 2 o más); 2 o 4 días si cambias de área"],["med","Consulta médica especializada propia","el tiempo indispensable, máximo 1 día"],["acomp","Acompañar a revisión médica (hijo menor de 18 o mayor dependiente)","máximo 4 h"],["deber","Deber inexcusable","el tiempo indispensable"],["prenat","Exámenes prenatales o fecundación asistida","el tiempo preciso"],["lact","Lactancia acumulada","150 h acumuladas (o 1 h al día hasta los 12 meses)",150],["gest","Gestación","desde la semana 37"],["otro","Otro permiso retribuido",""]];
+const PT=[["fam1","Accidente o enfermedad grave de familiar de 1er grado","5 días hábiles (misma o distinta localidad), dentro de 10 días que incluyan el hecho"],["fam2","Accidente o enfermedad grave de familiar de 2º grado","4 días hábiles (misma o distinta localidad), dentro de 10 días que incluyan el hecho"],["fal1","Fallecimiento de familiar de 1er grado","3 días hábiles (5 si es en otra localidad), justo después del fallecimiento"],["fal2","Fallecimiento de familiar de 2º grado","2 días hábiles (4 si es en otra localidad), justo después del fallecimiento"],["mgrave","Accidente o enfermedad muy grave de cónyuge, pareja o familiar de 1er grado","hasta 30 días naturales por cada proceso, seguidos o separados"],["mat","Matrimonio o pareja de hecho","15 días naturales seguidos, antes o después (incluyendo la fecha)"],["tras","Traslado de domicilio","vives solo: 1 día (2 si cambias de área sanitaria); 2 o más: 2 días (4 si cambias de área)"],["exam","Exámenes de estudios sanitarios ligados al puesto","los días del examen; si es lejos, máximo 12 días al año con desplazamiento"],["examo","Exámenes de otros estudios oficiales","máximo 6 días al año"],["opos","Pruebas selectivas de la Administración","máximo 4 días al año"],["form","Cursos de formación","hasta 28 h al año",28],["cong","Congresos como ponente","hasta 21 h al año",21],["med","Consulta o revisión médica propia en la sanidad pública","el tiempo indispensable"],["acomp","Acompañar a revisión médica (hijos, mayores a cargo, cónyuge)","el tiempo necesario dentro de tu jornada"],["deber","Deber inexcusable o de conciliación","el tiempo indispensable"],["prenat","Exámenes prenatales, preparación al parto o fecundación asistida","el tiempo necesario; 2 días hábiles si hay que desplazarse para fecundación"],["lact","Lactancia acumulada","150 h acumuladas (o 1 h al día hasta los 12 meses)",150],["prem","Hijo prematuro u hospitalizado tras el parto","hasta 2 h al día con sueldo íntegro mientras esté hospitalizado"],["onco","Adaptación tras radioterapia o quimioterapia","hasta 25 % de la jornada durante 1 mes (ampliable 1 mes más), cuenta como trabajado"],["gest","Gestación","desde la semana 37"],["otro","Otro permiso retribuido",""]];
 const PTN=Object.fromEntries(PT.map(x=>[x[0],x]));
 const LLAB={V:"VAC",B:"BAJA",AP:"AP",O:"PERM",AT:"ACC",NA:"NAC",SS:"S/S"};
 const CREDIT=l=>l==="B"||l==="AT"||l==="NA"||l==="O";
@@ -364,28 +410,32 @@ const habil=t=>dow(t)<5&&!fest(t);
 const now=new Date();const TODAY=utc(now.getFullYear(),now.getMonth(),now.getDate());
 let cy,cm,mode="";
 if(cy==null){cy=now.getFullYear();cm=now.getMonth()}
-function stats(y,m0,m1){const r={cu:0,exH:0,ex:0,h:0,mt:0,n:0,vn:0,vh:0,ap:0,apH:0,vH:0,bn:0,pn:0,ss:0,nn:0,db:0,dbH:0,rot:0,days:0};
-for(let m=m0;m<=m1;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t);r.h+=hoursAt(t);r.rot+=baseH(t);r.days++;if(exAt(t)){r.exH+=exAt(t);r.ex++}if(cu(c)&&!off(t))r.cu++;
+function stats(y,m0,m1,rg){const r={cu:0,exH:0,ex:0,h:0,mt:0,n:0,vn:0,vh:0,ap:0,apH:0,vH:0,bn:0,pn:0,ss:0,nn:0,db:0,dbH:0,rot:0,days:0};
+for(let m=m0;m<=m1;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(let d=1;d<=days;d++){const t=utc(y,m,d);if(rg&&(t<rg.a||t>rg.b))continue;const c=shift(t),l=layer(t);r.h+=hoursAt(t);r.rot+=baseH(t);r.days++;if(exAt(t)){r.exH+=exAt(t);r.ex++}if(cu(c)&&!off(t))r.cu++;
 if((c==="M"||c==="T")&&!off(t))r.mt++;r.n+=nNights(t);for(const x of dbl(t)){r.db++;r.dbH+=sh(x);if(x!=="N")r.mt++}
 if(l==="V"){r.vn++;r.vH+=baseH(t);if(habil(t))r.vh++}if(l==="AP"){r.ap+=weight(t);r.apH+=baseH(t)}if(CREDIT(l)&&l!=="O")r.bn++;if(l==="O")r.pn++;if(l==="SS")r.ss++;if(P().notes[key(t)])r.nn++}}return r}
-const jornada=n=>{const j=parseFloat(S.jor);if(j>0)return j;return 1529-3*n};
+const jornada=n=>{const j=parseFloat(S.jor);if(j>0)return j;return n>63?1340:1529-3*n};
+const vinOf=()=>{const v=P().vin;return v==="E"||v==="F"?v:(S.n===XN?"E":"F")};
+function vcOf(y){const v=(P().vc||{})[y]||{};const ok=k=>typeof k==="string"&&k.startsWith(y+"-");const i=ok(v.i)?v.i:y+"-01-01",f=ok(v.f)?v.f:y+"-12-31";return{i,f,a:parse(i),b:Math.max(parse(i),parse(f))}}
+function jEvent(Dn,D,n){if(Dn<=31)return{J:1533*D/329,f:"1.533 × D / 329 (contrato de 31 días o menos)"};if(n>63)return{J:1340*D/329,f:"1.340 × D / 329 (más de 63 noches)"};return{J:1529*D/329-3*n,f:n?"(1.529 × D / 329) − 3 × noches":"1.529 × D / 329"}}
 const fmt=x=>(Math.round(x*10)/10).toLocaleString("es-ES");
 const sg=x=>(x>=0?"+":"−")+fmt(Math.abs(x));
 function extras(){const a=+S.antig||0,tr=Math.floor(a/3);return{vac:a>=30?4:a>=25?3:a>=20?2:a>=15?1:0,ld:tr>=8?tr-5:tr>=6?2:0,tr}}
-function calc(y,sim){const r=stats(y,0,11),d=P();
-const X=extras();const vPlan=d.vacY[y]!=null?+d.vacY[y]:(+S.vacDef||0)+X.vac;
+function calc(y,sim){const d=P(),vin=vinOf(),vc=vin==="E"?vcOf(y):null;const r=vc?stats(y,0,11,vc):stats(y,0,11);
+const X=vin==="E"?{vac:0,ld:0,tr:0}:extras();const Dn=vc?Math.round((vc.b-vc.a)/DAY)+1:0;const vPlan=vc&&Dn<=31?r.vn:d.vacY[y]!=null?+d.vacY[y]:vc?Math.round(30*Dn/365):(+S.vacDef||0)+X.vac;
 const avg=r.rot/r.days;let vPend,vPendH,H,n=r.n,simH=0;
 if(sim){let vN=0;for(const k in d.lay){if(d.lay[k]==="V"&&k.startsWith(y+"-")&&shift(parse(k))==="N")vN++}
 simH=(sim.M||0)*sh("M")+(sim.T||0)*sh("T")+(sim.N||0)*sh("N");n=Math.max(0,r.n+vN-(sim.N||0));vPend=0;vPendH=0;H=r.h+r.apH+r.vH-simH}
 else{vPend=Math.max(0,vPlan-r.vn);vPendH=vPend*avg;H=r.h+r.apH-vPendH}
-const J=jornada(n)*(r.ss?(329-r.ss)/329:1);
+let J,D=0,ldp=0,jf="";if(vc){ldp=Dn>31?Math.round(6*Dn/365):0;D=Math.max(0,Dn-Math.max(vPlan,r.vn)-r.ss-ldp);const e=jEvent(Dn,D,n);J=Math.max(0,e.J);jf=e.f}else J=jornada(n)*(r.ss?(329-r.ss)/329:1);
+const mtNeed=Math.max(0,Math.floor((J-n*sh("N"))/sh("M")));
 const after=H-J;const thr=+S.thr>0?+S.thr:3.5;let apH=0,owe=0,left;
 if(after>=0){apH=Math.floor(after/7);left=after-apH*7;if(left>=thr){apH++;left-=7}}
 else{const debt=-after;owe=Math.floor(debt/7);let rem=debt-owe*7;if(rem>=thr){owe++;rem-=7}left=-rem}
-const apMax=+S.apMax>0?+S.apMax:6;let exc=0,excH=0;if(apH>apMax){exc=apH-apMax;excH=after-apMax*7;apH=apMax}
+const apMax=vc?ldp:+S.apMax>0?+S.apMax:6;let exc=0,excH=0;if(apH>apMax){exc=apH-apMax;excH=after-apMax*7;apH=apMax}
 const net=apH+X.ld-owe,apTot=Math.max(0,net),oweNet=Math.max(0,-net);
 const oweLaw=Math.max(0,apMax*7-after);
-return{oweLaw,exc,excH,apMax,r,J,n,H,simH,vPlan,avg,vPend,vPendH,after,apH,owe,apTot,oweNet,thr,X,left,apRest:apTot-r.ap}}
+return{vin,vc,Dn,D,ldp,jf,mtNeed,oweLaw,exc,excH,apMax,r,J,n,H,simH,vPlan,avg,vPend,vPendH,after,apH,owe,apTot,oweNet,thr,X,left,apRest:apTot-r.ap}}
 function render(){
 try{sessionStorage.setItem("turnos-mes",cy+"-"+cm)}catch(e){}
 $("mt").textContent=MES[cm]+" "+cy;
@@ -417,10 +467,13 @@ L.innerHTML=`${mode==="V"?"Probando vacaciones":mode==="B"?"Poniendo bajas":"Pon
 }
 function renderBal(){
 const y=cy,c=calc(y),r=c.r;
-$("bal").innerHTML=`<div class="vin"><label for="vacy">Vacaciones que coges en ${y} (días naturales)</label><input id="vacy" type="number" min="0" max="60" inputmode="numeric" value="${c.vPlan}"><div class="note" style="margin-top:4px">Marcadas en el calendario: <b>${r.vn}</b> día${r.vn===1?"":"s"} natural${r.vn===1?"":"es"}, de ellos <b>${r.vh}</b> hábil${r.vh===1?"":"es"} (de lunes a viernes, sin festivos). Si las cuentas en días hábiles te corresponden <b>${22+c.X.vac}</b> (22${c.X.vac?" + "+c.X.vac+" por antigüedad":""}).</div></div>
+const vinH=`<div class="vin" style="border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:10px"><label for="vinS"><b>1. ¿Eres fijo o eventual?</b></label><select id="vinS"><option value="F"${c.vin==="F"?" selected":""}>Fijo (plaza todo el año)</option><option value="E"${c.vin==="E"?" selected":""}>Eventual (contrato con fechas)</option></select>
+${c.vin==="E"?`<div class="row" style="margin-top:6px"><div style="flex:1"><label for="vcI">Inicio del contrato</label><input id="vcI" type="date" min="${y}-01-01" max="${y}-12-31" value="${c.vc.i}"></div><div style="flex:1"><label for="vcF">Fin (o 31 dic)</label><input id="vcF" type="date" min="${y}-01-01" max="${y}-12-31" value="${c.vc.f}"></div></div>
+<div class="note" style="margin-top:4px">Contrato de <b>${c.Dn}</b> días naturales en ${y}. D = <b>${c.D}</b> días${c.D!==c.Dn?` (${c.Dn}${Math.max(c.vPlan,r.vn)?` − ${Math.max(c.vPlan,r.vn)} de vacaciones`:""}${c.ldp?` − ${c.ldp} de libre disposición proporcional`:""}${r.ss?` − ${r.ss} sin sueldo`:""})`:""}. Jornada = ${c.jf} = <b>${fmt(c.J)} h</b>. Solo cuentan las horas dentro del contrato. ${c.Dn<=31?"Con 31 días o menos las vacaciones se pagan, no se cogen.":"Las vacaciones son la parte proporcional de 30 días; cámbialas abajo si no coinciden."}</div>`:`<div class="note" style="margin-top:4px">Jornada fija: 1.529 h − 3 h por noche (de 1 a 63 noches); con más de 63 noches, 1.340 h.</div>`}</div>`;
+$("bal").innerHTML=vinH+`<div class="vin"${c.vin==="E"&&c.Dn<=31?" hidden":""}><label for="vacy">Vacaciones que coges en ${y} (días naturales)</label><input id="vacy" type="number" min="0" max="60" inputmode="numeric" value="${c.vPlan}"><div class="note" style="margin-top:4px">Marcadas en el calendario: <b>${r.vn}</b> día${r.vn===1?"":"s"} natural${r.vn===1?"":"es"}, de ellos <b>${r.vh}</b> hábil${r.vh===1?"":"es"} (de lunes a viernes, sin festivos). Si las cuentas en días hábiles te corresponden <b>${22+c.X.vac}</b> (22${c.X.vac?" + "+c.X.vac+" por antigüedad":""}).</div></div>
 <div class="bal">
-<div class="box"><b>${fmt(r.rot)}</b><span>horas de tu cuadrante en ${y}</span></div>
-<div class="box"><b>${fmt(c.J)}</b><span>jornada SERGAS con ${r.n} noches${parseFloat(S.jor)>0?" (manual)":""}</span></div>
+<div class="box"><b>${fmt(r.rot)}</b><span>horas de tu cuadrante ${c.vin==="E"?"dentro del contrato":"en "+y}</span></div>
+<div class="box"><b>${fmt(c.J)}</b><span>jornada SERGAS ${c.vin==="E"?"eventual":"fija"} con ${r.n} noches${c.vin==="F"&&parseFloat(S.jor)>0?" (manual)":""} · equivale a ${c.mtNeed} mañanas/tardes + ${r.n} noches</span></div>
 <div class="box"><b>−${fmt(r.vH+c.vPendH)}</b><span>horas que tapan ${c.vPlan} días de vacaciones (${r.vn} marcado${r.vn===1?"":"s"} en el calendario)</span></div>
 <div class="box hi"><b>${c.oweNet?`Debes ${c.oweNet}`:c.apTot+" AP"}</b><span>${c.oweNet?`turno${c.oweNet>1?"s":""} (${fmt(c.after)} h) aunque no cojas ningún AP`:`puedes coger sin quedar a deber (${sg(c.after)} h)${c.X.ld?`, ${c.X.ld} de ellos por ${c.X.tr} trienios`:""}`}</span></div>
 <div class="box" style="grid-column:1/-1"><b>${c.apMax}${c.X.ld?" + "+c.X.ld:""} AP por ley</b><span>${c.apH>=c.apMax?`Te los cubren tus horas: puedes cogerlos todos sin deber.`:`Los AP cuentan como horas no trabajadas: si coges los ${c.apMax}${c.X.ld?" + "+c.X.ld:""}, quedarías debiendo <em style="font-style:normal;font-weight:800">${fmt(c.oweLaw)} h</em> (tus horas cubren ${c.apH} de los ${c.apMax}).`}</span></div>
@@ -579,7 +632,9 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)s
 try{const t=sessionStorage.getItem("turnos-tab");if(t&&t!=="turnos")showTab(t)}catch(e){}
 $("set").addEventListener("change",e=>{const id=e.target.id,v=e.target.value;const s=SETS.find(x=>x[0]===id);
 if(s)setP(s[2],id==="jor"?(v===""?"":Math.max(0,+v||0)):Math.max(0,+v||0));render();save()});
-$("bal").addEventListener("change",e=>{if(e.target.id!=="vacy")return;const v=e.target.value;if(v==="")delete P().vacY[cy];else P().vacY[cy]=Math.max(0,Math.round(+v||0));render();save()});
+$("bal").addEventListener("change",e=>{const id=e.target.id;if(id==="vinS"){P().vin=e.target.value;render();save();return}
+if(id==="vcI"||id==="vcF"){const d=P();d.vc=d.vc||{};const o=d.vc[cy]||{};o[id==="vcI"?"i":"f"]=e.target.value||undefined;d.vc[cy]=o;render();save();return}
+if(id!=="vacy")return;const v=e.target.value;if(v==="")delete P().vacY[cy];else P().vacY[cy]=Math.max(0,Math.round(+v||0));render();save()});
 let armed="";
 $("bal").addEventListener("click",e=>{const id=e.target.id;if(id!=="clrV"&&id!=="clrA")return;const L=id==="clrV"?"V":"AP";
 if(armed!==id){armed=id;e.target.textContent="¿Seguro? Toca otra vez para quitarlas";return}
@@ -636,14 +691,7 @@ $("perm").innerHTML=`<h2>Permisos en ${y}</h2>`+(used.length?`<ul class="chg">${
 <li><b>No se pagan</b> en dinero, salvo al terminar la relación con el SERGAS.</li>
 <li>Al personal a turnos se le aplican igual (Estatuto Marco, art. 56.2).</li>
 </ul><p class="note">Fuente: <a href="https://oposergas.com/blog/vacaciones-personal-estatutario-sergas">oposergas.com</a>, con la Ley 55/2003 y la Ley 2/2015.</p></details>
-<details class="nt" style="margin-top:10px"><summary>📖 Guía de permisos (Ley 2/2015 de empleo público de Galicia y RDL 5/2023)</summary><ul class="chg">${PT.filter(x=>x[2]).map(x=>`<li><b>${esc(x[1])}</b>: ${esc(x[2])}</li>`).join("")}
-<li><b>Nacimiento, madre biológica</b>: 22 semanas (6 obligatorias justo después del parto, 14 flexibles hasta que cumpla 12 meses y 2 más hasta los 8 años)</li>
-<li><b>Nacimiento, otro progenitor</b>: 19 semanas (6 obligatorias, 11 flexibles hasta los 12 meses y 2 más hasta los 8 años)</li>
-<li><b>Permiso parental (no retribuido)</b>: hasta 8 semanas hasta que el menor cumpla 8 años, avisando 15 días antes. Márcalo como «Sin sueldo».</li>
-<li><b>Sin sueldo</b>: hasta 3 meses cada 2 años, pidiéndolo con 15 días de antelación</li>
-<li><b>Cooperación o acción humanitaria</b>: hasta 6 meses, según necesidades del servicio</li>
-<li><b>Reducciones de jornada</b>: cuidado de familiar de 1er grado con enfermedad muy grave (hasta la mitad de la jornada, 1 mes retribuido); hijo con cáncer o enfermedad grave; guarda legal o familiar dependiente (con reducción de sueldo); violencia de género.</li>
-</ul><p class="note">Los permisos retribuidos cuentan como trabajado en el cómputo (suman las horas del turno que tapan). Resumen del folleto sindical; ante dudas, manda lo que diga tu servicio de personal.</p></details>`}
+`}
 function locDef(y){const out=[];if(FEST[y]){for(const k in FEST[y])if(FEST[y][k].includes("local"))out.push(k)}else{const e=easter(y)-47*DAY,d=new Date(e);out.push((d.getUTCMonth()+1)+"-"+d.getUTCDate(),"11-11")}return out}
 function renderLoc(){const y=cy,L=(S.loc&&S.loc[y])||locDef(y),iso=k=>{if(!k)return"";const[m,d]=k.split("-").map(Number);return`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`};
 $("locy").textContent=y;$("loc1").value=iso(L[0]);$("loc2").value=iso(L[1]);$("locr").style.display=S.loc&&S.loc[y]?"":"none"}
