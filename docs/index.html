@@ -187,7 +187,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div class="who"><label for="num">Número en la lista</label><select id="num"></select></div>
 <div class="kpi" id="kpi"></div>
 <div class="mode" id="mode" role="group" aria-label="Al tocar un día">
-<button data-m="" class="on">Editar día</button><button data-m="V">Probar vacaciones</button><button data-m="B">Poner baja</button><button data-m="AP">Poner AP</button>
+<button data-m="" class="on">Editar día</button><button data-m="V">Probar vacaciones</button><button data-m="B">Poner baja</button><button data-m="AP">Poner AP</button><button data-m="P" id="mpst" hidden>📥 Pegar turno</button>
 </div>
 <div class="cal" id="cal"></div>
 <div class="live" id="live" aria-live="polite"></div>
@@ -276,6 +276,7 @@ details.nm summary{cursor:pointer;font-weight:700;padding:10px 0}
 <label>Horario a medida este día (opcional)</label><div class="row" style="margin-top:0"><input type="time" id="hri" aria-label="Entrada"><input type="time" id="hrf" aria-label="Salida"></div><div class="note" id="hrn" style="margin:2px 0 6px"></div>
 <label for="exh">Horas extra este día (alargaste el turno, o en negativo si saliste antes)</label><input id="exh" type="number" step="0.5" min="-12" max="24" inputmode="decimal" placeholder="0">
 <label for="nota">Nota del día</label><textarea id="nota" rows="3" maxlength="600" placeholder="Ej.: cambio con Pilar, curso, médico…"></textarea>
+<div class="row"><button class="btn" id="cpy">📋 Copiar turno</button><button class="btn" id="pst">📥 Pegar turno</button></div><div class="note" id="cpn" style="margin-top:2px"></div>
 <div class="row"><button class="btn" id="reset">Volver a rotación</button><button class="btn p" id="ok">Hecho</button></div>
 </div></div>
 
@@ -357,8 +358,7 @@ const fest=t=>!!festName(t);
 const habil=t=>dow(t)<5&&!fest(t);
 const now=new Date();const TODAY=utc(now.getFullYear(),now.getMonth(),now.getDate());
 let cy,cm,mode="";
-try{const s=sessionStorage.getItem("turnos-mes");if(s){[cy,cm]=s.split("-").map(Number)}}catch(e){}
-if(cy==null){cy=now.getFullYear()<2027?2027:now.getFullYear();cm=now.getFullYear()<2027?0:now.getMonth()}
+if(cy==null){cy=now.getFullYear();cm=now.getMonth()}
 function stats(y,m0,m1){const r={cu:0,exH:0,ex:0,h:0,mt:0,n:0,vn:0,vh:0,ap:0,apH:0,vH:0,bn:0,pn:0,ss:0,nn:0,db:0,dbH:0,rot:0,days:0};
 for(let m=m0;m<=m1;m++){const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(let d=1;d<=days;d++){const t=utc(y,m,d),c=shift(t),l=layer(t);r.h+=hoursAt(t);r.rot+=baseH(t);r.days++;if(exAt(t)){r.exH+=exAt(t);r.ex++}if(cu(c)&&!off(t))r.cu++;
 if((c==="M"||c==="T")&&!off(t))r.mt++;r.n+=nNights(t);for(const x of dbl(t)){r.db++;r.dbH+=sh(x);if(x!=="N")r.mt++}
@@ -406,6 +406,7 @@ if(fl.length)$("notes").innerHTML+=`<p class="note" style="margin-top:12px">🎉
 }
 function renderLive(){
 const L=$("live");if(!mode){L.classList.remove("on");return}
+if(mode==="P"){L.classList.add("on");L.innerHTML=`Pegando <b>${clip?clipLab(clip):"—"}</b>: toca los días donde quieras ponerlo. Pulsa «Editar día» para terminar.`;return}
 const c=calc(cy);L.classList.add("on");
 L.innerHTML=`${mode==="V"?"Probando vacaciones":mode==="B"?"Poniendo bajas":"Poniendo AP"} en ${cy}: toca días para poner o quitar.<br><b>${c.r.vn}</b>/${c.vPlan} días de vacaciones (tapan ${fmt(c.r.vH)} h) · ${c.oweNet?`debes <b>${c.oweNet}</b> turno${c.oweNet>1?"s":""}`:`<b>${c.apTot}</b> AP sin deber (de ${c.apMax} por ley)`}${c.exc?` · <b>${fmt(c.excH)} h</b> de exceso de jornada`:""} · saldo suelto <b>${sg(c.left)} h</b>${c.r.bn?` · ${c.r.bn} días de baja`:""}`;
 }
@@ -441,7 +442,7 @@ $("chg").innerHTML=ks.length?`<ul class="chg">${ks.map(k=>{const t=parse(k),dd=n
 }
 let selDay=null,selNum=null,qT=null,qC="M";
 function renderQuien(){
-if(qT==null){qT=TODAY<utc(2027,0,1)?utc(2027,0,1):TODAY;const sh0=shift(qT);if("MTN".includes(sh0)&&sh0.length===1)qC=sh0}
+if(qT==null){qT=TODAY;const sh0=shift(qT);if("MTN".includes(sh0)&&sh0.length===1)qC=sh0}
 $("qdate").value=key(qT);
 for(const b of $("qs").children)b.classList.toggle("on",b.dataset.c===qC);
 const d=new Date(qT),NAMES={M:"Mañana",T:"Tarde",N:"Noche"},HRS={M:"8–15 h",T:"15–22 h",N:"22–8 h"};
@@ -519,7 +520,7 @@ let cur=null,pick=null,pickL="",pickD=[],pickG="",pickT="";
 function openSheet(k){cur=k;const t=parse(k),d=new Date(t);pick=shift(t);pickL=layer(t);pickD=[...dbl(t)];pickG=myG(t);pickT=P().pt[k]||"";
 $("sh").textContent=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"][dow(t)]+" "+d.getUTCDate()+" de "+MES[d.getUTCMonth()];
 $("sinfo").textContent="Rotación: "+cell(t)+" (semana "+(rotWeek(t)+1)+" de 35)"+(festName(t)?" · Festivo: "+festName(t):"");
-$("nota").value=P().notes[k]||"";$("exh").value=P().ex[k]||"";{const h=P().hr[k];$("hri").value=h?h.ini:"";$("hrf").value=h?h.fin:"";hrNote()}drawOpts();$("sheet").classList.add("on");$("ok").focus()}
+$("nota").value=P().notes[k]||"";clipUI();$("exh").value=P().ex[k]||"";{const h=P().hr[k];$("hri").value=h?h.ini:"";$("hrf").value=h?h.fin:"";hrNote()}drawOpts();$("sheet").classList.add("on");$("ok").focus()}
 function drawOpts(){
 $("opts").innerHTML=[...SHIFTS,...CUST().map(x=>[x.id,x.name||x.ab])].map(([c,n])=>`<button class="opt c-${c==="-"?"D":c}${c===pick?" sel":""}" data-c="${esc(c)}"><b>${lab(c)}</b><small>${esc(n)}${sh(c)?" · "+fmt(sh(c))+"h":""}</small></button>`).join("");
 const w=pick==="N"?2:1;
@@ -558,6 +559,7 @@ $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){close();$("yv").hidden=true}if(!cur&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()}});
 $("cal").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b)return;const k=b.dataset.k;
 if(!mode){openSheet(k);return}
+if(mode==="P"){if(clip){applyClip(k);render();save()}return}
 const d=P();if(d.lay[k]===mode)delete d.lay[k];else d.lay[k]=mode;render();save()});
 $("notes").addEventListener("click",e=>{const b=e.target.closest(".lnk");if(b)openSheet(b.dataset.k)});
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;for(const x of $("mode").children)x.classList.toggle("on",x===b);renderLive()});
@@ -667,6 +669,20 @@ function renderBim(){const y=cy,{c,out}=bims(y);let cum=0;const apOf=x=>{if(x<0)
 const rows=out.map(b=>{cum+=b.bal;return{...b,cum,ap:apOf(cum)}});
 $("bim").innerHTML=`<h2>Por bimestres</h2><div class="scroll"><table><thead><tr><th>Bimestre</th><th>Horas</th><th>Le toca</th><th>Saldo</th><th>Acum.</th><th>AP</th></tr></thead><tbody>${rows.map(b=>`<tr><td>${b.name}${b.vn?` <small>(${b.vn} vac.)</small>`:""}</td><td>${fmt(b.h)}</td><td>${fmt(b.j)}</td><td style="color:${b.bal>=0?"inherit":"#d6293e"}">${sg(b.bal)}</td><td style="font-weight:700;color:${b.cum>=0?"inherit":"#d6293e"}">${sg(b.cum)}</td><td>${b.ap}</td></tr>`).join("")}</tbody><tfoot><tr><td>Año</td><td>${fmt(out.reduce((a,b)=>a+b.h,0))}</td><td>${fmt(c.J)}</td><td></td><td>${sg(c.after)}</td><td>${c.apH}</td></tr></tfoot></table></div>
 <p class="note">Por ley tienes ${c.apMax} AP, pero cada AP que coges son horas que no trabajas. La columna AP dice cuántos podrías haber cogido hasta el final de cada bimestre sin quedar a deber: 1 por cada 7 h acumuladas a favor (un resto de ${fmt(c.thr)} h o más también cuenta). Los días de vacaciones sin marcar se reparten por igual entre los bimestres y los AP que coges cuentan como trabajados.</p>`}
+let clip=null;try{clip=JSON.parse(sessionStorage.getItem("turnos-clip")||"null")}catch(e){}
+function clipLab(x){return lab(x.c)+(x.g||"")+(x.d&&x.d.length?" +"+x.d.join(""):"")+(x.hr?` ${esc(x.hr.ini)}–${esc(x.hr.fin)}`:"")+(x.ex?` (${x.ex>0?"+":""}${fmt(x.ex)} h)`:"")}
+function applyClip(k){const t=parse(k),d=P(),x=clip;
+if(x.c!==base(t))d.ov[k]=x.c;else delete d.ov[k];
+{const def=x.c===base(t)&&"MTN".includes(x.c)?grp(t):"";if("MTN".includes(x.c)&&x.c.length===1&&(x.g||"")!==def)d.gp[k]=x.g||"0";else delete d.gp[k]}
+if(x.d&&x.d.length)d.dbl[k]=[...x.d];else delete d.dbl[k];
+if(x.hr)d.hr[k]={...x.hr};else delete d.hr[k];
+if(x.ex)d.ex[k]=x.ex;else delete d.ex[k]}
+function clipUI(){$("mpst").hidden=!clip;$("pst").disabled=!clip;$("cpn").textContent=clip?"Copiado: "+clipLab(clip).replace(/&[a-z#0-9]+;/g,"–"):"Copia el turno de un día (turno, grupo, doblaje, horario y horas extra) para pegarlo en otros."}
+$("cpy").addEventListener("click",()=>{const a=$("hri").value,b=$("hrf").value,ex=parseFloat(String($("exh").value).replace(",","."));
+clip={c:pick,g:"MTN".includes(pick)&&pick.length===1?pickG:"",d:[...pickD],hr:a&&b?{ini:a,fin:b}:null,ex:ex&&isFinite(ex)?ex:0};
+try{sessionStorage.setItem("turnos-clip",JSON.stringify(clip))}catch(e){}clipUI();$("cpn").textContent="✓ Copiado: "+$("cpn").textContent.replace(/^Copiado: /,"")+". Para pegar en varios días, cierra y usa «Pegar turno» de arriba."});
+$("pst").addEventListener("click",()=>{if(!clip)return;pick=clip.c;pickG=clip.g||"";pickD=[...(clip.d||[])];$("hri").value=clip.hr?clip.hr.ini:"";$("hrf").value=clip.hr?clip.hr.fin:"";$("exh").value=clip.ex||"";hrNote();drawOpts();$("cpn").textContent="Pegado. Pulsa «Hecho» para guardarlo."});
+clipUI();
 applyPal();renderPals();renderSet();renderNames();render();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
